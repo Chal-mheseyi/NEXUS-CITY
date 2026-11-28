@@ -284,7 +284,7 @@ namespace NexionControls
             std::FILE* file = std::fopen(path, "rb");
             if (!file)
             {
-                FLog("NexionControls: asset ausente: %s", path);
+                FLog("NexionControls: missing asset: %s", path);
                 return false;
             }
 
@@ -312,7 +312,7 @@ namespace NexionControls
             if (!ok)
             {
                 RwImageDestroy(image);
-                FLog("NexionControls: asset incompleto: %s", path);
+                FLog("NexionControls: incomplete asset: %s", path);
                 return false;
             }
 
@@ -334,7 +334,7 @@ namespace NexionControls
             }
 
             RwTextureSetFilterMode(button.texture, rwFILTERLINEAR);
-            FLog("NexionControls: textura carregada: %s", button.name);
+            FLog("NexionControls: texture loaded: %s", button.name);
             return true;
         }
 
@@ -355,8 +355,8 @@ namespace NexionControls
                         float size, float opacity, bool active)
         {
             if (!draw) return;
-            // O aumento é apenas visual; HandleTouch continua usando `size`
-            // original, então a jogabilidade e a área de toque não mudam.
+            // The enlargement is only visual; HandleTouch keeps using the
+            // original `size`, so gameplay and touch area don't change.
             const float visualSize = active ? size * 1.08f : size;
             const ImVec2 half(visualSize * 0.5f, visualSize * 0.5f);
             const ImVec2 min = center - half;
@@ -443,8 +443,8 @@ namespace NexionControls
             {
                 if (ped->IsInVehicle())
                 {
-                    // A task nativa do GTA restaura a câmera com a transição
-                    // original. Não forçamos SetBehindPlayer, pois isso corta.
+                    // GTA's native task restores the camera with the
+                    // original transition. We don't force SetBehindPlayer, as that cuts.
                     ped->ExitCurrentVehicle();
                     return;
                 }
@@ -460,8 +460,8 @@ namespace NexionControls
 
             if (id == ButtonId::Lock)
             {
-                // O botão fica reservado no HUD, mas a função de trava será
-                // configurada em uma etapa posterior.
+                // The button remains reserved on the HUD, but the lock function will be
+                // configured in a later step.
                 return;
             }
 
@@ -636,7 +636,7 @@ namespace NexionControls
         g_lastDisplaySize = displaySize;
         g_lastScale = scale;
         g_moveCenter = ImVec2(displaySize.x * 0.13f, displaySize.y * 0.80f);
-        // Área invisível, porém maior, para facilitar o controle do movimento.
+        // Invisible but larger area to make movement control easier.
         g_moveRadius = 110.0f * scale;
 
         const bool inVehicle = ped->IsInVehicle();
@@ -653,11 +653,11 @@ namespace NexionControls
         }
         g_lastInVehicle = inVehicle;
         g_hasVehicleState = true;
-        // O analógico permanece totalmente invisível; sua área de toque continua
-        // ativa e foi ampliada por g_moveRadius acima.
+        // The analog stick remains fully invisible; its touch area remains
+        // active and was enlarged by g_moveRadius above.
 
-        // O LOOK continua sendo uma área de arrasto transparente do lado direito;
-        // os widgets nativos não são desenhados, mas a câmera mantém sua lógica.
+        // The LOOK remains a transparent drag area on the right side;
+        // native widgets are not drawn, but the camera maintains its logic.
         const ImVec2 lookMin(displaySize.x * 0.48f, displaySize.y * 0.18f);
         const ImVec2 lookMax(displaySize.x * 0.98f, displaySize.y * 0.88f);
         (void)lookMin;
@@ -677,10 +677,10 @@ namespace NexionControls
     {
         g_nativeCameraEventForwarded = false;
         if (!g_enabled || pointerIndex < 0 || pointerIndex >= 16) return false;
-        // Com o teclado aberto, os controles não interceptam o toque: as teclas
-        // cobrem a mesma área dos botões e precisam responder normalmente. No
-        // release ainda liberamos os ponteiros ativos para o analógico não
-        // ficar "preso" quando o teclado fechar.
+        // With the keyboard open, the controls don't intercept the touch: the keys
+        // cover the same area as the buttons and need to respond normally. On
+        // release we still free the active pointers so the analog stick doesn't
+        // get "stuck" when the keyboard closes.
         if (pUI && pUI->keyboard() && pUI->keyboard()->visible())
         {
             if (type == 1) ClearPointer(pointerIndex);
@@ -706,8 +706,8 @@ namespace NexionControls
                 {
                     if (placement.id == ButtonId::Camera)
                     {
-                        // O GTA recebe o gesto completo e decide a sequência de
-                        // modos no release, como no botão original.
+                        // GTA receives the full gesture and decides the sequence of
+                        // modes on release, like the original button.
                         ForwardNativeCameraEvent(type, pointerIndex);
                         return true;
                     }
@@ -716,8 +716,8 @@ namespace NexionControls
                 }
             }
 
-            // O analógico é avaliado depois dos botões para que layouts
-            // personalizados nunca tornem fire, aim ou sprint inacessíveis.
+            // The analog stick is evaluated after the buttons so that custom
+            // layouts never make fire, aim or sprint inaccessible.
             if (!g_lastInVehicle && g_movePointer == -1 &&
                 (point - g_moveCenter).x * (point - g_moveCenter).x +
                 (point - g_moveCenter).y * (point - g_moveCenter).y <=
@@ -775,9 +775,9 @@ namespace NexionControls
 
     bool ConsumeNativeCameraEvent()
     {
-        // Um segundo dedo pode estar usando a região LOOK enquanto o primeiro
-        // mantém fire/aim pressionado. Nesse caso, não podemos cancelar o touch
-        // nativo ao consumir o evento do botão de arma.
+        // A second finger may be using the LOOK region while the first
+        // holds fire/aim pressed. In that case, we can't cancel the native
+        // touch when consuming the weapon button event.
         const bool preserveNativeTouch = g_nativeCameraEventForwarded ||
                                          g_lookPointer != -1;
         g_nativeCameraEventForwarded = false;
@@ -787,14 +787,14 @@ namespace NexionControls
     bool ShouldForwardCameraTouch(int type, int pointerIndex, int x, int y)
     {
         if (!g_enabled || pointerIndex < 0 || pointerIndex >= 16) return false;
-        // Com o teclado aberto, nenhum toque vira olhar/câmera: tudo vai para
-        // as teclas do teclado.
+        // With the keyboard open, no touch becomes look/camera: everything goes
+        // to the keyboard keys.
         if (pUI && pUI->keyboard() && pUI->keyboard()->visible()) return false;
 
         const ImVec2 point(static_cast<float>(x), static_cast<float>(y));
-        // Durante tiro/mira, qualquer ponto livre da tela pode iniciar o LOOK.
-        // O HandleTouch já consumiu antes o analógico e os botões Nexion, então
-        // o segundo dedo não interfere no disparo nem no movimento.
+        // During shooting/aiming, any free point on the screen can start LOOK.
+        // HandleTouch already consumed the analog stick and Nexion buttons first,
+        // so the second finger doesn't interfere with shooting or movement.
         const bool weaponActive = g_actionHeld[ToIndex(Action::Fire)] ||
                                   g_actionHeld[ToIndex(Action::Aim)];
         const bool inCameraArea = weaponActive ||
@@ -855,8 +855,8 @@ namespace NexionControls
         const bool inVehicle = pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle();
         LocalPlayerKeys.wKeyLR = inVehicle ? VehicleLeftRight() : MoveLeftRight();
         LocalPlayerKeys.wKeyUD = inVehicle ? VehicleUpDown() : MoveUpDown();
-        // KEY_FIRE tambem carrega o soco: o servidor SA-MP detecta melee pela
-        // tecla de fogo no sync on-foot, e sem isso o soco nao replica nem causa dano.
+        // KEY_FIRE also carries the punch: the SA-MP server detects melee by the
+        // fire key in the on-foot sync, and without it the punch doesn't replicate or deal damage.
         LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = ActionHeld(static_cast<int>(Action::Fire)) ||
                                                     ActionHeld(static_cast<int>(Action::SecondaryAttack));
         LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = ActionHeld(static_cast<int>(Action::SecondaryAttack));
@@ -880,7 +880,7 @@ namespace NexionControls
 
     int16_t MoveUpDown()
     {
-        // O eixo vertical do pad do GTA usa negativo para avançar.
+        // GTA's pad vertical axis uses negative to move forward.
         return static_cast<int16_t>(std::clamp(g_moveAxis.y, -1.0f, 1.0f) * kMaxAxis);
     }
 
@@ -1006,7 +1006,7 @@ namespace NexionControls
     const char* EditorButtonName(int buttonId)
     {
         if (buttonId < 0 || buttonId >= kEditorButtonCount)
-            return "Controle";
+            return "Control";
         return g_textures[static_cast<size_t>(buttonId)].name;
     }
 
@@ -1086,7 +1086,7 @@ namespace NexionControls
 
     const char* EditorHudName(int elementId)
     {
-        static const char* names[] = { "Status", "Velocímetro" };
+        static const char* names[] = { "Status", "Speedometer" };
         if (elementId < 0 || elementId >= kEditorHudElementCount)
             return "HUD";
         return names[elementId];

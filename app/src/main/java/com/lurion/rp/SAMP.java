@@ -59,8 +59,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Este método é chamado pelo código nativo (C++) para exibir a tela de carregamento.
-     * Nós o executamos na thread principal da UI para que as animações funcionem corretamente.
+     * This method is called by the native code (C++) to display the loading screen.
+     * We run it on the main UI thread so animations work correctly.
      */
     private void showLoadingScreen()
     {
@@ -75,7 +75,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Pula direto para "Autenticando..." quando o C++ termina a inicialização.
+     * Skips straight to "Authenticating..." when the C++ finishes initialization.
      */
     private void skipToAuthenticating()
     {
@@ -85,7 +85,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Chamado quando o C++ termina de carregar os recursos do jogo.
+     * Called when the C++ finishes loading the game resources.
      */
     private void onGameReady()
     {
@@ -95,7 +95,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Chamado quando o C++ inicia a conexão de rede.
+     * Called when the C++ starts the network connection.
      */
     private void onNetworkReady()
     {
@@ -105,7 +105,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Este método é chamado pelo código nativo (C++) para ocultar a tela de carregamento.
+     * This method is called by the native code (C++) to hide the loading screen.
      */
     private void hideLoadingScreen()
     {
@@ -121,7 +121,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Atualiza o texto de status do carregamento. Chamado pelo código nativo (C++).
+     * Updates the loading status text. Called by the native code (C++).
      */
     private void updateLoadingStatus(final String status)
     {
@@ -131,7 +131,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Inicia a sequência automática de status de carregamento.
+     * Starts the automatic loading status sequence.
      */
     private void startLoadingSequence()
     {
@@ -141,7 +141,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Configura a playlist de música e começa a tocar. Chamado pelo código nativo (C++).
+     * Sets the music playlist and starts playing. Called by the native code (C++).
      */
     private void setMusicPlaylist(final String[] tracks, final String title)
     {
@@ -151,7 +151,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Para a música da tela de carregamento. Chamado pelo código nativo (C++).
+     * Stops the loading screen music. Called by the native code (C++).
      */
     private void stopLoadingMusic()
     {
@@ -185,18 +185,18 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     /**
-     * Chamado pelo código nativo (C++) quando o jogador toca em
-     * "CLIQUE AQUI PARA REINICIAR" na tela de conexão perdida.
-     * Volta para a tela inicial do launcher.
+     * Called by the native code (C++) when the player taps
+     * "CLICK HERE TO RESTART" on the lost connection screen.
+     * Returns to the launcher's home screen.
      */
     public void goToLauncher(){
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    // Esconde a superficie do jogo e deixa a janela preta ANTES de
-                    // abrir a launcher: impede que o ultimo frame do GTA (ainda
-                    // renderizando) apareca atras da tela inicial.
+                    // Hide the game surface and make the window black BEFORE
+                    // opening the launcher: prevents the last GTA frame (still
+                    // rendering) from appearing behind the home screen.
                     try {
                         android.view.SurfaceView surfaceView = GetSurfaceView();
                         if (surfaceView != null) {
@@ -206,22 +206,22 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                     } catch (Exception ignored) {
                     }
 
-                    // Traz a MainActivity (tela inicial do launcher) para o topo.
+                    // Bring the MainActivity (launcher home screen) to the top.
                     Intent launcherIntent = new Intent(SAMP.this, com.nexion.launcher.activity.MainActivity.class);
                     launcherIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(launcherIntent);
 
-                    // Mata o processo IMEDIATAMENTE, antes que o onDestroy rode o
-                    // cleanup nativo do GTASA (systemCleanup -> cleanup() destrói o
-                    // mutex da fila de eventos EGL enquanto a thread NVEvent ainda
-                    // espera eventos -> pthread_mutex_lock on destroyed mutex ->
-                    // SIGABRT). O exitGame() original nunca crashava justamente
-                    // porque faz System.exit(0) antes do cleanup. O Android
-                    // restaura a MainActivity (launcher) quando o processo voltar.
+                    // Kill the process IMMEDIATELY, before onDestroy runs the
+                    // GTASA native cleanup (systemCleanup -> cleanup() destroys the
+                    // EGL event queue mutex while the NVEvent thread is still
+                    // waiting for events -> pthread_mutex_lock on destroyed mutex ->
+                    // SIGABRT). The original exitGame() never crashed precisely
+                    // because it calls System.exit(0) before the cleanup. Android
+                    // restores the MainActivity (launcher) when the process returns.
                     finishAndRemoveTask();
                     System.exit(0);
                 } catch (Exception e) {
-                    Log.e(TAG, "Erro ao voltar para o launcher: " + e.getMessage());
+                    Log.e(TAG, "Error returning to launcher: " + e.getMessage());
                 }
             }
         });
@@ -303,14 +303,14 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
         mLoadingScreen = new LoadingScreen(this);
 
-        // --- A solução final está aqui ---
-        // Assim que a activity é criada, exibimos a tela de carregamento.
-        // Não esperamos mais pela chamada vinda do C++.
+        // --- The final solution is here ---
+        // As soon as the activity is created, we display the loading screen.
+        // We no longer wait for the call coming from C++.
         showLoadingScreen();
 
-        // Inicia a música de fundo automaticamente
-        // A playlist será configurada pelo C++ quando os recursos estiverem prontos
-        // Por enquanto, apenas atualizamos o status inicial
+        // Starts the background music automatically
+        // The playlist will be configured by the C++ when the resources are ready
+        // For now, we just update the initial status
         if (mLoadingScreen != null) {
             mLoadingScreen.updateStatus(LoadingScreen.STATUS_RESOURCES);
         }
@@ -439,4 +439,3 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
 
 }
-

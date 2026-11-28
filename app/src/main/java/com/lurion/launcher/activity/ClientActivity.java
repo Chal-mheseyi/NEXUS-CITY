@@ -80,7 +80,7 @@ public class ClientActivity extends AppCompatActivity {
     }
 
     private void showDefaultLockMessage() {
-        lockMessageText.setText("Cliente temporariamente desativado. Tente novamente mais tarde.");
+        lockMessageText.setText("Client temporarily disabled. Please try again later..");
     }
 
     @Override

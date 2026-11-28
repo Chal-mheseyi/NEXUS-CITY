@@ -85,7 +85,7 @@ public class InstallActivity extends AppCompatActivity {
                     "Baixando jogo",
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Notificações de download e instalação do jogo");
+            channel.setDescription("Game download and installation notifications");
 
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
@@ -101,8 +101,8 @@ public class InstallActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         notificationBuilder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Baixando jogo")
-                .setContentText("Preparando o download...")
+                .setContentTitle("Downloading game")
+                .setContentText("Preparing the download...")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -135,8 +135,8 @@ public class InstallActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Instalação concluída")
-                .setContentText("Jogo instalado com sucesso!")
+                .setContentTitle("Installation complete")
+                .setContentText("Game installed successfully!")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -183,7 +183,7 @@ public class InstallActivity extends AppCompatActivity {
 
     private void updateExtractionProgress(String fileName, int progress,
                                           long extractedBytes, long totalBytes) {
-        updateInstallProgress("Atualizando arquivos", fileName, progress,
+        updateInstallProgress("Updating files", fileName, progress,
                 extractedBytes, totalBytes);
     }
 
@@ -194,23 +194,23 @@ public class InstallActivity extends AppCompatActivity {
         isDownloadInProgress = true;
 
         if (!Api.isStorageAvailable()) {
-            safeShowToast("Armazenamento externo indisponível");
+            safeShowToast("External storage unavailable.");
             returnToMainActivity();
             return;
         }
 
         folder = new File(Api.GAME_CACHE_PATH);
         if (!folder.exists() && !folder.mkdirs()) {
-            safeShowToast("Não foi possível criar a pasta de download");
+            safeShowToast("The download folder could not be created.");
             returnToMainActivity();
             return;
         }
 
         String url = Api.GAME_CACHE_ZIP;
-        updateInstallProgress("Atualizando arquivos", "cache.zip", 0, 0, 0);
+        updateInstallProgress("Updating files", "cache.zip", 0, 0, 0);
         createDownloadTask(url, folder.getPath()).start();
 
-        updateNotification("Baixando jogo", "Iniciando download...", 0, 100, true);
+        updateNotification("Downloading game", "Starting download...", 0, 100, true);
     }
 
     private BaseDownloadTask createDownloadTask(String url, String path) {
@@ -222,7 +222,7 @@ public class InstallActivity extends AppCompatActivity {
 
                     @Override
                     protected void pending(BaseDownloadTask task, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando jogo", "Preparando o download...", 0, 100, true);
+                        updateNotification("Downloading game", "Preparing the download...", 0, 100, true);
                     }
 
                     @Override
@@ -230,10 +230,10 @@ public class InstallActivity extends AppCompatActivity {
                         if (totalBytes <= 0) return;
 
                         long progressPercent = soFarBytes * 100L / totalBytes;
-                        updateInstallProgress("Atualizando arquivos", "cache.zip",
+                        updateInstallProgress("Updating files", "cache.zip",
                                 (int) progressPercent, soFarBytes, totalBytes);
 
-                        updateNotification("Baixando jogo",
+                        updateNotification("Downloading game",
                                 "Download: " + formatBytes(soFarBytes) + " / " + formatBytes(totalBytes),
                                 (int) progressPercent, 100, false);
                     }
@@ -241,21 +241,21 @@ public class InstallActivity extends AppCompatActivity {
                     @Override
                     protected void error(BaseDownloadTask task, Throwable e) {
                         isDownloadInProgress = false;
-                        safeShowToast("Ocorreu um erro. Inicie a instalação novamente");
-                        updateNotification("Erro", "Erro no download", 0, 100, false);
+                        safeShowToast("An error occurred. Please start the installation again.");
+                        updateNotification("Erro", "Download error", 0, 100, false);
                         returnToMainActivity();
                     }
 
                     @Override
                     protected void connected(BaseDownloadTask task, String et, boolean isContinue, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando jogo", "Conectado ao servidor", 0, 100, true);
+                        updateNotification("Downloading game", "Connected to the server", 0, 100, true);
                     }
 
                     @Override
                     protected void completed(BaseDownloadTask task) {
                         isDownloadInProgress = false;
-                        updateInstallProgress("Atualizando arquivos", "preparando arquivos", 0, 0, 0);
-                        updateNotification("Baixando jogo", "Download concluído, extraindo...", 100, 100, false);
+                        updateInstallProgress("Updating files", "preparing files", 0, 0, 0);
+                        updateNotification("Downloading game", "Download complete, extracting...", 100, 100, false);
                         UnZipCache();
                     }
                 });
@@ -269,37 +269,37 @@ public class InstallActivity extends AppCompatActivity {
             try {
                 File zipFile = new File(inputFilePath);
                 if (!zipFile.exists()) {
-                    throw new Exception("Arquivo ZIP não encontrado: " + inputFilePath);
+                    throw new Exception("ZIP file not found.: " + inputFilePath);
                 }
 
                 File outputDir = new File(outputPath);
                 if (!outputDir.exists() && !outputDir.mkdirs()) {
-                    throw new Exception("Não foi possível criar o diretório de destino: " + outputPath);
+                    throw new Exception("The destination directory could not be created.: " + outputPath);
                 }
 
                 long extractedTotalBytes = extractZipWithProgress(zipFile, outputDir);
 
                 File extractedDir = new File(Api.GAME_INSTALL_PATH);
                 if (!extractedDir.exists() || !extractedDir.isDirectory()) {
-                    throw new Exception("Os arquivos não foram extraídos corretamente");
+                    throw new Exception("The files were not extracted correctly.");
                 }
 
                 createFteamFile(outputPath);
                 createVersionFile(outputPath);
                 if (zipFile.exists() && !zipFile.delete()) {
-                    android.util.Log.w("InstallActivity", "Não foi possível remover o cache.zip após a extração");
+                    android.util.Log.w("InstallActivity", "It was not possible to remove the cache.zip file after extraction.");
                 }
 
                 mainHandler.post(() -> {
-                    updateInstallProgress("Atualização concluída", "Download concluído", 100,
+                    updateInstallProgress("Update complete", "Download complete", 100,
                             extractedTotalBytes, extractedTotalBytes);
-                    updateNotification("Sucesso", "Extração concluída", 100, 100, false);
+                    updateNotification("Success", "Extraction completed", 100, 100, false);
                     afterDownload();
                 });
             } catch (Exception e) {
                 mainHandler.post(() -> {
-                    safeShowToast("Erro na extração: " + e.getMessage());
-                    updateNotification("Erro", "Erro na extração", 0, 100, false);
+                    safeShowToast("Error during extraction.: " + e.getMessage());
+                    updateNotification("Erro", "Error during extraction.", 0, 100, false);
                     returnToMainActivity();
                 });
             }
@@ -328,18 +328,18 @@ public class InstallActivity extends AppCompatActivity {
                 String targetPath = target.getCanonicalPath();
                 if (!targetPath.equals(outputDir.getCanonicalPath()) &&
                         !targetPath.startsWith(outputRoot)) {
-                    throw new IOException("Entrada ZIP inválida: " + entryName);
+                    throw new IOException("Invalid ZIP entry: " + entryName);
                 }
 
                 if (entry.isDirectory()) {
                     if (!target.exists() && !target.mkdirs())
-                        throw new IOException("Não foi possível criar: " + targetPath);
+                        throw new IOException("It was not possible to create: " + targetPath);
                     continue;
                 }
 
                 File parent = target.getParentFile();
                 if (parent != null && !parent.exists() && !parent.mkdirs())
-                    throw new IOException("Não foi possível criar: " + parent.getAbsolutePath());
+                    throw new IOException("It was not possible to create: " + parent.getAbsolutePath());
 
                 try (InputStream input = new BufferedInputStream(archive.getInputStream(entry));
                      OutputStream output = new BufferedOutputStream(new FileOutputStream(target))) {
@@ -356,7 +356,7 @@ public class InstallActivity extends AppCompatActivity {
                             String visibleName = entryName.replace('\\', '/');
                             updateExtractionProgress(visibleName, progress,
                                     extractedBytes, totalBytes);
-                            updateNotification("Extração", "Baixando: " + visibleName,
+                            updateNotification("Extracting", "Downloading: " + visibleName,
                                     progress, 100, false);
                         }
                     }
@@ -364,8 +364,8 @@ public class InstallActivity extends AppCompatActivity {
                 }
             }
 
-            updateExtractionProgress("concluindo arquivos", 100, totalBytes, totalBytes);
-            updateNotification("Extração", "Arquivos extraídos", 100, 100, false);
+            updateExtractionProgress("completing files", 100, totalBytes, totalBytes);
+            updateNotification("Extraction", "Extracted files", 100, 100, false);
             return totalBytes;
         }
     }
@@ -399,7 +399,7 @@ public class InstallActivity extends AppCompatActivity {
         createVersionFile(gamePath);
 
         showCompletionNotification();
-        safeShowToast("Jogo instalado com sucesso!");
+        safeShowToast("Game installed successfully!");
         mainHandler.postDelayed(() -> {
             setResult(RESULT_OK);
             returnToMainActivity();

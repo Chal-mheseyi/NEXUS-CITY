@@ -67,7 +67,7 @@ public class UpdateActivity extends AppCompatActivity {
             updateUrl = intent.getStringExtra("update_url");
             newVersion = intent.getStringExtra("new_version");
         } else {
-            safeShowToast("Erro: dados de atualização não recebidos");
+            safeShowToast("Error: update data not received");
             returnToMainActivity();
             return;
         }
@@ -95,10 +95,10 @@ public class UpdateActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Atualização do jogo",
+                    "Game update",
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Notificações de download de atualizações do jogo");
+            channel.setDescription("Game update download notifications");
 
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
@@ -114,8 +114,8 @@ public class UpdateActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         notificationBuilder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Atualização do jogo")
-                .setContentText("Preparando o download...")
+                .setContentTitle("Game update")
+                .setContentText("Preparing download...")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -148,8 +148,8 @@ public class UpdateActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Atualização concluída")
-                .setContentText("Jogo atualizado com sucesso!")
+                .setContentTitle("Update completed")
+                .setContentText("Game updated successfully!")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -186,12 +186,12 @@ public class UpdateActivity extends AppCompatActivity {
                 stageView.setText(stage);
             if (fileView != null) {
                 String visibleName = fileName == null || fileName.trim().isEmpty()
-                        ? "preparando..." : fileName;
-                fileView.setText("Baixando: " + visibleName + " (" +
+                        ? "preparing..." : fileName;
+                fileView.setText("Downloading: " + visibleName + " (" +
                         Math.max(0, Math.min(100, progress)) + "%)");
             }
             if (sizeView != null) {
-                sizeView.setText(formatBytes(downloadedBytes) + " de " +
+                sizeView.setText(formatBytes(downloadedBytes) + " of " +
                         formatBytes(totalBytes));
             }
             if (bar != null)
@@ -201,7 +201,7 @@ public class UpdateActivity extends AppCompatActivity {
 
     private void updateExtractionProgress(String fileName, int progress,
                                           long extractedBytes, long totalBytes) {
-        updateInstallProgress("Atualizando arquivos", fileName, progress,
+        updateInstallProgress("Updating files", fileName, progress,
                 extractedBytes, totalBytes);
     }
 
@@ -212,20 +212,20 @@ public class UpdateActivity extends AppCompatActivity {
         isDownloadInProgress = true;
 
         if (!Api.isStorageAvailable()) {
-            safeShowToast("Armazenamento externo indisponível");
+            safeShowToast("External storage unavailable");
             returnToMainActivity();
             return;
         }
 
         folder = new File(Api.GAME_CACHE_PATH);
         if (!folder.exists() && !folder.mkdirs()) {
-            safeShowToast("Não foi possível criar a pasta de download");
+            safeShowToast("Could not create download folder");
             returnToMainActivity();
             return;
         }
 
-        updateInstallProgress("Atualizando arquivos", "update.zip", 0, 0, 0);
-        updateNotification("Baixando atualização", "Iniciando download...", 0, 100, true);
+        updateInstallProgress("Updating files", "update.zip", 0, 0, 0);
+        updateNotification("Downloading update", "Starting download...", 0, 100, true);
 
         createDownloadTask(updateUrl, folder.getPath()).start();
     }
@@ -239,7 +239,7 @@ public class UpdateActivity extends AppCompatActivity {
 
                     @Override
                     protected void pending(BaseDownloadTask task, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando atualização", "Preparando o download...", 0, 100, true);
+                        updateNotification("Downloading update", "Preparing download...", 0, 100, true);
                     }
 
                     @Override
@@ -247,10 +247,10 @@ public class UpdateActivity extends AppCompatActivity {
                         if (totalBytes <= 0) return;
 
                         long progressPercent = soFarBytes * 100L / totalBytes;
-                        updateInstallProgress("Atualizando arquivos", "update.zip",
+                        updateInstallProgress("Updating files", "update.zip",
                                 (int) progressPercent, soFarBytes, totalBytes);
 
-                        updateNotification("Baixando atualização",
+                        updateNotification("Downloading update",
                                 "Download: " + formatBytes(soFarBytes) + " / " + formatBytes(totalBytes),
                                 (int) progressPercent, 100, false);
                     }
@@ -258,21 +258,21 @@ public class UpdateActivity extends AppCompatActivity {
                     @Override
                     protected void error(BaseDownloadTask task, Throwable e) {
                         isDownloadInProgress = false;
-                        safeShowToast("Ocorreu um erro ao baixar a atualização");
-                        updateNotification("Erro", "Erro no download", 0, 100, false);
+                        safeShowToast("An error occurred while downloading the update");
+                        updateNotification("Error", "Download error", 0, 100, false);
                         returnToMainActivity();
                     }
 
                     @Override
                     protected void connected(BaseDownloadTask task, String etag, boolean isContinue, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando atualização", "Conectado ao servidor", 0, 100, true);
+                        updateNotification("Downloading update", "Connected to server", 0, 100, true);
                     }
 
                     @Override
                     protected void completed(BaseDownloadTask task) {
                         isDownloadInProgress = false;
-                        updateInstallProgress("Atualizando arquivos", "preparando arquivos", 0, 0, 0);
-                        updateNotification("Atualização do jogo", "Download concluído, instalando...", 100, 100, false);
+                        updateInstallProgress("Updating files", "preparing files", 0, 0, 0);
+                        updateNotification("Game update", "Download complete, installing...", 100, 100, false);
                         installUpdate();
                     }
                 });
@@ -286,30 +286,30 @@ public class UpdateActivity extends AppCompatActivity {
             try {
                 File zipFile = new File(inputFilePath);
                 if (!zipFile.exists()) {
-                    throw new Exception("Arquivo ZIP não encontrado: " + inputFilePath);
+                    throw new Exception("ZIP file not found: " + inputFilePath);
                 }
 
                 File outputDir = new File(outputPath);
                 if (!outputDir.exists() && !outputDir.mkdirs()) {
-                    throw new Exception("Não foi possível criar o diretório de destino: " + outputPath);
+                    throw new Exception("Could not create destination directory: " + outputPath);
                 }
 
                 long extractedTotalBytes = extractZipWithProgress(zipFile, outputDir);
                 updateVersionFile(outputPath);
                 if (zipFile.exists() && !zipFile.delete()) {
-                    android.util.Log.w("UpdateActivity", "Não foi possível remover o update.zip após a extração");
+                    android.util.Log.w("UpdateActivity", "Could not remove update.zip after extraction");
                 }
 
                 mainHandler.post(() -> {
-                    updateInstallProgress("Atualização concluída", "Download concluído", 100,
+                    updateInstallProgress("Update completed", "Download complete", 100,
                             extractedTotalBytes, extractedTotalBytes);
-                    updateNotification("Sucesso", "Atualização instalada", 100, 100, false);
+                    updateNotification("Success", "Update installed", 100, 100, false);
                     afterUpdate();
                 });
             } catch (Exception e) {
                 mainHandler.post(() -> {
-                    safeShowToast("Erro ao instalar a atualização: " + e.getMessage());
-                    updateNotification("Erro", "Erro na instalação", 0, 100, false);
+                    safeShowToast("Error installing update: " + e.getMessage());
+                    updateNotification("Error", "Installation error", 0, 100, false);
                     returnToMainActivity();
                 });
             }
@@ -338,18 +338,18 @@ public class UpdateActivity extends AppCompatActivity {
                 String targetPath = target.getCanonicalPath();
                 if (!targetPath.equals(outputDir.getCanonicalPath()) &&
                         !targetPath.startsWith(outputRoot)) {
-                    throw new IOException("Entrada ZIP inválida: " + entryName);
+                    throw new IOException("Invalid ZIP entry: " + entryName);
                 }
 
                 if (entry.isDirectory()) {
                     if (!target.exists() && !target.mkdirs())
-                        throw new IOException("Não foi possível criar: " + targetPath);
+                        throw new IOException("Could not create: " + targetPath);
                     continue;
                 }
 
                 File parent = target.getParentFile();
                 if (parent != null && !parent.exists() && !parent.mkdirs())
-                    throw new IOException("Não foi possível criar: " + parent.getAbsolutePath());
+                    throw new IOException("Could not create: " + parent.getAbsolutePath());
 
                 try (InputStream input = new BufferedInputStream(archive.getInputStream(entry));
                      OutputStream output = new BufferedOutputStream(new FileOutputStream(target))) {
@@ -366,7 +366,7 @@ public class UpdateActivity extends AppCompatActivity {
                             String visibleName = entryName.replace('\\', '/');
                             updateExtractionProgress(visibleName, progress,
                                     extractedBytes, totalBytes);
-                            updateNotification("Extração", "Baixando: " + visibleName,
+                            updateNotification("Extraction", "Downloading: " + visibleName,
                                     progress, 100, false);
                         }
                     }
@@ -374,8 +374,8 @@ public class UpdateActivity extends AppCompatActivity {
                 }
             }
 
-            updateExtractionProgress("concluindo arquivos", 100, totalBytes, totalBytes);
-            updateNotification("Extração", "Arquivos extraídos", 100, 100, false);
+            updateExtractionProgress("finalizing files", 100, totalBytes, totalBytes);
+            updateNotification("Extraction", "Files extracted", 100, 100, false);
             return totalBytes;
         }
     }
@@ -393,7 +393,7 @@ public class UpdateActivity extends AppCompatActivity {
 
     public void afterUpdate(){
         showCompletionNotification();
-        safeShowToast("Jogo atualizado com sucesso!");
+        safeShowToast("Game updated successfully!");
         mainHandler.postDelayed(() -> {
             returnToMainActivityWithSuccess();
         }, 1000);

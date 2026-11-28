@@ -38,7 +38,7 @@ UI::UI(const ImVec2& display_size, const std::string& font_path)
     UISettings::Initialize(display_size);
     this->setFixedSize(display_size);
 
-    // Valores seguros ate o primeiro estado de veiculo ser recebido.
+    // Safe values until the first vehicle state is received.
     bEngine = 0;
     bLights = 0;
     bDoor = 0;
@@ -107,15 +107,15 @@ bool UI::initialize()
     label = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
     pUI->addChild(label);
 
-    // Adicionado por último para sempre ficar acima do HUD, chat e widgets.
+    // Added last so it always stays above the HUD, chat and widgets.
     m_settingsMenu = new NexionSettingsMenu();
     this->addChild(m_settingsMenu);
     m_settingsMenu->setFixedSize(size());
     m_settingsMenu->setPosition(ImVec2(0.0f, 0.0f));
     m_settingsMenu->setVisible(false);
 
-    // A sobreposição de diagnóstico (versão, arquitetura, pacote e horário)
-    // foi removida para não ser exibida durante o jogo.
+    // The diagnostic overlay (version, architecture, package and time)
+    // was removed so it is not displayed during the game.
 
     //InitHudLogo();
     // ==== version ==== //
@@ -133,8 +133,8 @@ void UI::render()
     if(pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
     {
         bool isPlayerActive = pNetGame->GetPlayerPool()->GetLocalPlayer()->m_bIsActive;
-        // Morto: os controles não atualizam o pad nem respondem ao toque;
-        // a tela de morte assume a tela até a gamemode reanimar o jogador.
+        // Dead: the controls do not update the pad nor respond to touch;
+        // the death screen takes over the screen until the gamemode revives the player.
         if (isPlayerActive && !NexionDeath::IsPlayerDead())
             NexionControls::SyncPadState();
         else
@@ -142,25 +142,25 @@ void UI::render()
         if(m_buttonPanel->visible() != isPlayerActive)
             m_buttonPanel->setVisible(isPlayerActive);
 
-        // Todas as preferências devem entrar em vigor antes de o jogador ver o
-        // HUD. O menu permanece fechado; esta chamada ocorre uma vez por sessão
-        // depois que GTA/SAMP terminaram de criar o jogador local.
+        // All preferences must take effect before the player sees the
+        // HUD. The menu remains closed; this call happens once per session
+        // after GTA/SAMP finished creating the local player.
         if (isPlayerActive && m_settingsMenu)
         {
             m_settingsMenu->applySavedSettingsOnStartup();
         }
 
-        // O botao de voz ficava sobre o minimapa. Ele permanece oculto para
-        // deixar o HUD limpo, sem alterar a inicializacao do recurso de voz.
+        // The voice button sat over the minimap. It remains hidden to
+        // keep the HUD clean, without changing the voice feature initialization.
         if (m_voiceButton->visible())
         {
             m_voiceButton->setVisible(false);
         }
     }
 
-    // Os controles nativos do GTA (analogico, soco, tiro, etc) so funcionam
-    // quando DisplayHUD está true. O HUD customizado (minimapa, barras,
-    // dinheiro) é desenhado separadamente pelo ImGui e nao depende disso.
+    // GTA's native controls (analog, punch, shoot, etc.) only work
+    // when DisplayHUD is true. The custom HUD (minimap, bars,
+    // money) is drawn separately by ImGui and does not depend on it.
 
     ProcessPushedTextdraws();
 
@@ -182,12 +182,12 @@ void UI::ShowConnectionLost()
 {
     m_bConnectionLost = true;
 
-    // NÃO pausamos o mundo com CTimer::m_UserPause: isso faz o GTA desenhar o
-    // menu de pausa nativo por trás (painel cinza "quadrado" atrás dos textos,
-    // visível através do overlay translúcido). O fade de morte que ocorria
-    // antes era causado pelo ShutdownForGameModeRestart (SetDead), que já
-    // removemos dos caminhos de perda de conexão. O overlay é opaco e o botão
-    // leva ao launcher, então não há nada para congelar.
+    // We do NOT pause the world with CTimer::m_UserPause: that makes GTA draw the
+    // native pause menu behind (gray "square" panel behind the texts,
+    // visible through the translucent overlay). The death fade that occurred
+    // before was caused by ShutdownForGameModeRestart (SetDead), which we already
+    // removed from the connection loss paths. The overlay is opaque and the button
+    // leads to the launcher, so there's nothing to freeze.
 }
 
 void UI::HideConnectionLost()
@@ -269,15 +269,15 @@ namespace
         }
         grouped[write] = '\0';
 
-        snprintf(out, outSize, "%sR$ %s,00", negative ? "-" : "", grouped);
+        snprintf(out, outSize, "%s₦ %s,00", negative ? "-" : "", grouped);
     }
 
-    // O texto do dinheiro so muda quando o valor do jogador muda.
+    // The money text only changes when the player's value changes.
     static const char* GetNexionCachedMoneyText(int amount)
     {
         static bool initialized = false;
         static int cachedAmount = 0;
-        static char cachedText[48] = "R$ 0,00";
+        static char cachedText[48] = "₦ 0,00";
 
         if (!initialized || cachedAmount != amount)
         {
@@ -288,8 +288,8 @@ namespace
         return cachedText;
     }
 
-    // Horario do relogio do HUD em formato 24h (HH:MM).
-    // Usa o horario real do dispositivo.
+    // HUD clock time in 24h format (HH:MM).
+    // Uses the device's real time.
     static const char* GetNexionTimeText()
     {
         static char cachedText[8] = "00:00";
@@ -419,8 +419,8 @@ namespace
 
     static const char* GetNexionLocationName()
     {
-        // A posicao vem da matriz do ped local. A base nao exporta o texto de
-        // zona do GTA, entao o HUD usa as regioes/cidades reais do mapa SA.
+        // The position comes from the local ped's matrix. The base doesn't export
+        // GTA's zone text, so the HUD uses the real regions/cities of the SA map.
         if (!pGame) return "Los Santos";
         CPlayerPed* localPed = pGame->FindPlayerPed();
         if (!localPed || !localPed->m_pPed) return "Los Santos";
@@ -440,8 +440,8 @@ namespace
         return "San Andreas";
     }
 
-    // A zona e recalculada a cada oito quadros, pois ela nao muda com rapidez.
-    // Isso evita leituras de matriz e classificacao geografica em todo quadro.
+    // The zone is recalculated every eight frames, since it doesn't change quickly.
+    // This avoids matrix reads and geographic classification every frame.
     static const char* GetNexionCachedLocationName()
     {
         static const char* cachedLocation = "Los Santos";
@@ -460,7 +460,7 @@ namespace
                                   NexionHudIcon icon, const char* value, float scale)
     {
         const ImVec2 end(pos.x + width, pos.y + height);
-        // Mesmo raio de borda do cartao de dinheiro, para padronizar todo o topo.
+        // Same border radius as the money card, to standardize the whole top.
         draw->AddRectFilled(pos, end, NexionColor(17, 20, 25, 190), 9.0f * scale);
         DrawNexionIcon(draw, ImVec2(pos.x + height * 0.48f, pos.y + height * 0.5f), height * 0.42f,
                        icon, NexionColor(248, 248, 248, 255));
@@ -476,15 +476,15 @@ namespace
         const ImVec2 end(pos.x + size, pos.y + size);
         const float clamped = ratio < 0.0f ? 0.0f : (ratio > 1.0f ? 1.0f : ratio);
 
-        // O progresso preenche o cartao de baixo para cima: conforme o valor
-        // cai, a parte vazia aparece no topo e desce visualmente pelo cartao.
+        // The progress fills the card from bottom to top: as the value
+        // drops, the empty part appears at the top and moves visually down through the card.
         draw->AddRectFilled(pos, end, NexionWithOpacity(NexionColor(18, 21, 26, 207), opacity), size * 0.18f);
         if (clamped > 0.0f)
         {
             const ImVec2 fillStart(pos.x, end.y - size * clamped);
             draw->AddRectFilled(fillStart, end, NexionWithOpacity(accent, opacity * 0.74f), size * 0.18f);
         }
-        // Sem percentual: o icone maior fica centralizado no proprio cartao.
+        // No percentage: the larger icon is centered in the card itself.
         DrawNexionIcon(draw, ImVec2(pos.x + size * 0.50f, pos.y + size * 0.50f), size * 0.52f,
                        icon, NexionWithOpacity(NexionColor(250, 251, 252, 255), opacity));
     }
@@ -504,8 +504,8 @@ namespace
         const float cell = baseCell * groupScale;
         const float gap = baseGap * groupScale;
 
-        // O colete (escudo) só aparece quando o jogador está com colete; sem ele,
-        // os demais cartões refluem e o grupo continua centralizado (sem buraco).
+        // The vest (shield) only appears when the player has a vest; without it,
+        // the other cards reflow and the group stays centered (no gap).
         struct NexionStatusCellDef
         {
             NexionHudIcon icon;
@@ -533,7 +533,7 @@ namespace
     static float NexionVehicleRatio(int value)
     {
         if (value <= 0) return 0.0f;
-        // A energia fisica do GTA costuma vir em 0..1000; blindagem personalizada em 0..100.
+        // GTA's physical energy usually comes as 0..1000; custom armour as 0..100.
         const float divisor = value > 100 ? 1000.0f : 100.0f;
         const float ratio = value / divisor;
         return ratio > 1.0f ? 1.0f : ratio;
@@ -555,10 +555,10 @@ namespace
         const float cell = baseCell * groupScale;
         const float gap = baseGap * groupScale;
 
-        // Mesmo comportamento da linha a pé: o colete (escudo do jogador) só
-        // aparece quando ele está com colete; sem ele, os cartões refluem e o
-        // grupo continua centralizado. A blindagem do veículo (ícone de carro)
-        // é independente do colete e permanece sempre visível.
+        // Same behavior as the on-foot row: the vest (player shield) only
+        // appears when they have a vest; without it, the cards reflow and the
+        // group stays centered. The vehicle armour (car icon)
+        // is independent of the vest and remains always visible.
         struct NexionStatusCellDef
         {
             NexionHudIcon icon;
@@ -662,9 +662,9 @@ namespace
     {
         if (!pUI || !pGame || !pNetGame || !pNetGame->GetPlayerPool()) return;
 
-        // O HUD so aparece com o jogador ativo (spawnado): durante a conexao,
-        // carregamento ou selecao de classe, nada de minimapa, status, dinheiro
-        // ou botoes na tela.
+        // The HUD only appears with the player active (spawned): during connection,
+        // loading or class selection, no minimap, status, money
+        // or buttons on screen.
         auto* localPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
         if (!localPlayer || !localPlayer->m_bIsActive) return;
 
@@ -679,12 +679,12 @@ namespace
         ImDrawList* draw = ImGui::GetBackgroundDrawList();
         NexionMiniMap::Draw(draw, io.DisplaySize, scale);
 
-        // O mapa grande abre em modo limpo: o próprio minimapa já desenhou a
-        // cartografia e o botão Fechar; as cápsulas e status não devem sobrepor o mapa.
+        // The large map opens in clean mode: the minimap itself already drew the
+        // cartography and the Close button; the pills and status must not overlay the map.
         if (NexionMiniMap::IsLargeMapOpen()) return;
 
         const float margin = 38.0f * scale;
-        // Dinheiro e todas as capsulas superiores usam a mesma altura e o mesmo raio.
+        // Money and all top pills use the same height and same radius.
         const float pillHeight = 49.0f * scale;
         const float pillGap = 9.0f * scale;
 
@@ -702,9 +702,9 @@ namespace
             health = (int)playerPed->GetHealth();
             armour = (int)playerPed->GetArmour();
 
-            // GetCurrentVehicle pode manter uma referencia durante a animacao de
-            // saida. IsInVehicle() e o estado real do ped e remove o painel no
-            // mesmo quadro em que o jogador deixa o veiculo.
+            // GetCurrentVehicle can keep a reference during the exit animation.
+            // IsInVehicle() is the ped's real state and removes the panel in
+            // the same frame the player leaves the vehicle.
             if (playerPed->IsInVehicle())
             {
                 CVehicle* vehicle = playerPed->GetCurrentVehicle();
@@ -734,11 +734,11 @@ namespace
 
         const char* cashText = GetNexionCachedMoneyText(pGame->GetLocalMoney());
 
-        // As moedas VIP serao conectadas ao servidor em uma etapa posterior. O
-        // valor inicial seguro e zero, sem reutilizar a contagem de jogadores.
+        // VIP coins will be connected to the server in a later step. The
+        // safe initial value is zero, without reusing the player count.
         const char* vipCoinsText = "0";
 
-        // No topo ficam somente: localizacao, horario e moedas VIP.
+        // At the top are only: location, time and VIP coins.
         const char* locationName = GetNexionCachedLocationName();
         const float locationWidth = 210.0f * scale;
         const float timeWidth = 131.0f * scale;
@@ -753,7 +753,7 @@ namespace
 
 
 
-        // O dinheiro fica logo abaixo, sem banco nem informacoes adicionais.
+        // The money is right below, with no bank or additional information.
         const float moneyWidth = 210.0f * scale;
         const ImVec2 moneyPos(io.DisplaySize.x - margin - moneyWidth, topStart.y + pillHeight + 12.0f * scale);
         draw->AddRectFilled(moneyPos, ImVec2(moneyPos.x + moneyWidth, moneyPos.y + 49.0f * scale),
@@ -764,10 +764,10 @@ namespace
                       ImVec2(moneyPos.x + 39.0f * scale, moneyPos.y + 13.5f * scale),
                       NexionColor(250, 251, 252, 255), cashText);
 
-        // Sem radar adicional sobre o minimapa: o HUD novo deixa esta regiao limpa.
+        // No additional radar over the minimap: the new HUD leaves this region clean.
 
-        // A pe: os quatro status ficam lado a lado. No veiculo, a mesma linha
-        // fica logo abaixo do velocimetro, e o painel some no instante da saida.
+        // On foot: the four statuses sit side by side. In a vehicle, the same row
+        // sits right below the speedometer, and the panel disappears the moment they leave.
         if (inVehicle)
         {
             DrawNexionVehicleHud(draw, io.DisplaySize, scale, speed, fuel, health, armour, hunger, thirst,
@@ -797,8 +797,8 @@ void UI::DrawConnectionLost()
     ImDrawList* draw = ImGui::GetBackgroundDrawList();
     const ImVec2 center(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f);
 
-    // Overlay cinza com leve gradiente vertical cobrindo a tela toda, TOTALMENTE
-    // opaco: nada do GTA (menu de pausa, HUD, fade) aparece por trás dos textos.
+    // Gray overlay with a slight vertical gradient covering the whole screen,
+    // FULLY opaque: nothing from GTA (pause menu, HUD, fade) appears behind the texts.
     draw->AddRectFilledMultiColor(
         ImVec2(0.0f, 0.0f), io.DisplaySize,
         NexionColor(28, 30, 34, 255),
@@ -806,26 +806,26 @@ void UI::DrawConnectionLost()
         NexionColor(18, 20, 24, 255),
         NexionColor(28, 30, 34, 255));
 
-    // Sem caixa ao redor do texto: ícone, título e corpo ficam soltos sobre o
-    // overlay, como na referência. O botão também é só o texto (link).
+    // No box around the text: icon, title and body float over the
+    // overlay, as in the reference. The button is also just the text (link).
 
-    // Ícone de aviso: triângulo vermelho com contorno escuro e "!" central.
+    // Warning icon: red triangle with dark outline and centered "!".
     const float iconSize = 84.0f * scale;
     const ImVec2 iconCenter(center.x, center.y - 168.0f * scale);
 
-    // Contorno (triângulo maior por trás).
+    // Outline (larger triangle behind).
     const ImVec2 triTopO(iconCenter.x, iconCenter.y - iconSize * 0.56f);
     const ImVec2 triLeftO(iconCenter.x - iconSize * 0.62f, iconCenter.y + iconSize * 0.52f);
     const ImVec2 triRightO(iconCenter.x + iconSize * 0.62f, iconCenter.y + iconSize * 0.52f);
     draw->AddTriangleFilled(triTopO, triLeftO, triRightO, NexionColor(60, 18, 18, 255));
 
-    // Triângulo interno (vermelho).
+    // Inner triangle (red).
     const ImVec2 triTop(iconCenter.x, iconCenter.y - iconSize * 0.42f);
     const ImVec2 triLeft(iconCenter.x - iconSize * 0.47f, iconCenter.y + iconSize * 0.40f);
     const ImVec2 triRight(iconCenter.x + iconSize * 0.47f, iconCenter.y + iconSize * 0.40f);
     draw->AddTriangleFilled(triTop, triLeft, triRight, NexionColor(226, 58, 58, 255));
 
-    // "!" no centro do triângulo.
+    // "!" at the center of the triangle.
     const char* warnText = "!";
     const float warnFont = 44.0f * scale;
     const ImVec2 warnSize = NexionTextSize(warnText, warnFont);
@@ -833,22 +833,22 @@ void UI::DrawConnectionLost()
                   ImVec2(iconCenter.x - warnSize.x * 0.5f, iconCenter.y - warnSize.y * 0.5f - 4.0f * scale),
                   NexionColor(255, 255, 255, 255), warnText);
 
-    // Título.
+    // Title.
     DrawNexionCenteredText(draw, ImVec2(center.x, center.y - 56.0f * scale),
-                           "CONEXÃO PERDIDA", 38.0f * scale, NexionColor(238, 64, 64, 255));
+                           "CONNECTION LOST", 38.0f * scale, NexionColor(238, 64, 64, 255));
 
-    // Corpo do texto (3 linhas centralizadas).
+    // Body text (3 centered lines).
     const float bodyY = center.y + 18.0f * scale;
     const float lineGap = 31.0f * scale;
     DrawNexionCenteredText(draw, ImVec2(center.x, bodyY),
-                           "Sua conexão com o servidor foi", 21.0f * scale, NexionColor(226, 230, 236, 255));
+                           "Your connection to the server was", 21.0f * scale, NexionColor(226, 230, 236, 255));
     DrawNexionCenteredText(draw, ImVec2(center.x, bodyY + lineGap),
-                           "encerrada inesperadamente. Reinicie o", 21.0f * scale, NexionColor(226, 230, 236, 255));
+                           "unexpectedly terminated. Restart the", 21.0f * scale, NexionColor(226, 230, 236, 255));
     DrawNexionCenteredText(draw, ImVec2(center.x, bodyY + lineGap * 2.0f),
-                           "jogo para reconectar.", 21.0f * scale, NexionColor(226, 230, 236, 255));
+                           "game to reconnect.", 21.0f * scale, NexionColor(226, 230, 236, 255));
 
-    // Botão "CLIQUE AQUI PARA REINICIAR" — somente o texto (link vermelho), sem caixa.
-    const char* btnText = "CLIQUE AQUI PARA REINICIAR";
+    // "CLICK HERE TO RESTART" button — text only (red link), without a box.
+    const char* btnText = "CLICK HERE TO RESTART";
     const float btnFont = 24.0f * scale;
     const ImVec2 btnSize = NexionTextSize(btnText, btnFont);
     const ImVec2 btnCenter(center.x, bodyY + lineGap * 3.0f + 32.0f * scale);
@@ -911,7 +911,7 @@ void UI::drawList()
 {
     if (!visible()) return;
 
-    // A tela de conexão perdida é a camada mais externa: cobre menu, HUD e tudo mais.
+    // The connection lost screen is the outermost layer: it covers the menu, HUD and everything else.
     if (m_bConnectionLost)
     {
         NexionControls::Reset();
@@ -919,9 +919,9 @@ void UI::drawList()
         return;
     }
 
-    // O menu de configurações é uma camada limpa: enquanto estiver aberto,
-    // não desenhamos HUD, minimapa, chat, etiquetas, bolhas nem os widgets comuns.
-    // Somente o cenário do GTA e o próprio menu permanecem visíveis.
+    // The settings menu is a clean layer: while it's open,
+    // we don't draw the HUD, minimap, chat, tags, bubbles or the common widgets.
+    // Only the GTA scene and the menu itself remain visible.
     if (m_settingsMenu && m_settingsMenu->open())
     {
         m_settingsMenu->draw(renderer());
@@ -936,8 +936,8 @@ void UI::drawList()
     DrawNexionHud();
     renderDebug();
 
-    // A tela de morte é a camada mais externa do jogo ativo: cobre HUD, minimapa
-    // e widgets enquanto o jogador está caído, e nada mais recebe desenho/toque.
+    // The death screen is the outermost layer of the active game: it covers the HUD, minimap
+    // and widgets while the player is down, and nothing else receives drawing/touch.
     if (NexionDeath::IsPlayerDead())
     {
         ImGuiIO& io = ImGui::GetIO();
@@ -946,15 +946,15 @@ void UI::drawList()
         return;
     }
 
-    // Mantém a visualização do mapa grande totalmente livre de tags, bolhas,
-    // controles e demais widgets do HUD.
+    // Keeps the large map view completely free of tags, bubbles,
+    // controls and other HUD widgets.
     if (NexionMiniMap::IsLargeMapOpen()) return;
 
     if (pPlayerTags) pPlayerTags->Render(renderer());
     if (pNetGame && pNetGame->GetTextLabelPool()) pNetGame->GetTextLabelPool()->Render(renderer());
     if (pNetGame && pNetGame->GetPlayerBubblePool()) pNetGame->GetPlayerBubblePool()->Render(renderer());
 
-    // Renderiza todos os widgets filhos (ButtonPanel com os 3 botoes, chat, etc).
+    // Renders all child widgets (ButtonPanel with the 3 buttons, chat, etc).
     draw(renderer());
 }
 
@@ -968,8 +968,8 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
         3 - ???
     */
 
-    // A tela de conexão perdida é modal: o toque só serve para acionar o botão
-    // de reiniciar, e nada mais (nem o GTA) recebe o evento.
+    // The connection lost screen is modal: the touch only serves to trigger the restart
+    // button, and nothing else (not even GTA) receives the event.
     if (m_bConnectionLost)
     {
         NexionControls::Reset();
@@ -984,7 +984,7 @@ void UI::touchEvent(const ImVec2& pos, TouchType type)
         return;
     }
 
-    // O menu é modal: qualquer toque é dele enquanto estiver aberto.
+    // The menu is modal: any touch belongs to it while it's open.
     if (m_settingsMenu && m_settingsMenu->open())
     {
         m_settingsMenu->touchEvent(pos, type);
@@ -1083,8 +1083,8 @@ void UI::renderDebug()
     label->setPosition(ImVec2(pUI->ScaleX(40.0f),
                               pUI->ScaleY(1080.0f - UISettings::fontSize() * 5)));
 
-    // Textos de arquitetura, memória e posição foram removidos intencionalmente.
-    // Otimizacao: label2-8 removidos — nao eram usados.
+    // Architecture, memory and position texts were intentionally removed.
+    // Optimization: label2-8 removed — they weren't used.
 }
 
 

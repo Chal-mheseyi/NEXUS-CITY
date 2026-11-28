@@ -18,16 +18,16 @@ extern CGame* pGame;
 extern CJavaWrapper* pJavaWrapper;
 extern CSettings* pSettings;
 
-// Declarado em gui.cpp. Desenha a prévia do HUD (status/velocímetro) dentro
-// do editor de controles, reutilizando o mesmo código do jogo.
+// Declared in gui.cpp. Draws the HUD preview (status/speedometer) inside
+// the controls editor, reusing the same code as the game.
 extern void DrawNexionEditorHudPreview(ImDrawList* draw, const ImVec2& display, float scale, int context);
 
-// Declarado em hooks.cpp. Mantém a proporção selecionada após o GTA recalcular
-// o aspecto a partir da resolução física da tela.
+// Declared in hooks.cpp. Keeps the selected aspect ratio after GTA recalculates
+// the aspect from the screen's physical resolution.
 extern void SetNexionAspectRatio(float aspectRatio);
 
-// Declaradas em hooks.cpp. Todas controlam rotinas de renderização reais da
-// libGTASA já confirmadas nesta build, sem recriar EGL ou a superfície Android.
+// Declared in hooks.cpp. All control real libGTASA rendering routines already
+// confirmed in this build, without recreating EGL or the Android surface.
 extern void SetNexionParticleEffectsEnabled(bool enabled);
 extern bool GetNexionParticleEffectsEnabled();
 extern void SetNexionDistanceFogEnabled(bool enabled);
@@ -36,8 +36,8 @@ extern void SetNexionWorldDrawDistance(int value);
 extern void SetNexionSkidmarksEnabled(bool enabled);
 extern bool GetNexionSkidmarksEnabled();
 
-// Controles confirmados em hooks.cpp: usam as rotinas nativas de câmera e
-// CAudioEngine, sem depender apenas dos textos exibidos pelo menu.
+// Controls confirmed in hooks.cpp: they use the native camera and CAudioEngine
+// routines, without depending only on the texts displayed by the menu.
 extern void SetNexionGeneralCameraSensitivity(int value);
 extern int GetNexionGeneralCameraSensitivity();
 extern void SetNexionAimCameraSensitivity(int value);
@@ -79,10 +79,10 @@ namespace
         return -selection - kHudSelectionOffset;
     }
 
-    // Índices oficiais da tabela MobileSettings desta versão do GTA SA Mobile.
+    // Official indices of the MobileSettings table for this version of GTA SA Mobile.
     constexpr int kSettingSteeringMode = 3;       // MS_Steering: 0..2
     constexpr int kSettingTrails = 4;             // MS_Trails: 0..1
-    constexpr int kSettingTargetingMode = 6;      // MS_Targeting: 0 (fixa), 1 (livre)
+    constexpr int kSettingTargetingMode = 6;      // MS_Targeting: 0 (fixed), 1 (free)
     constexpr int kSettingAccelerometer = 8;      // MS_Accelerometer: 0..1
     constexpr int kSettingTouchLayout = 9;        // MS_TouchLayout: 0..1
     constexpr int kSettingInvertLook = 15;        // MS_InvertLook: 0..1
@@ -91,7 +91,7 @@ namespace
     constexpr int kSettingAutoClimb = 35;         // MS_AutoClimb: 0..1
     constexpr int kSettingVisualPreset = 0;       // MOB_VS: 0..3
     constexpr int kSettingRenderScale = 1;        // MS_Resolution: 0..100
-    constexpr int kSettingCameraHeight = 10;      // MS_CamHeight: 0 (normal), 1 (alta)
+    constexpr int kSettingCameraHeight = 10;      // MS_CamHeight: 0 (normal), 1 (high)
     constexpr int kSettingEffectsVolume = 11;     // FEA_SFX: 0..100
     constexpr int kSettingMusicVolume = 12;       // FEA_MUS: 0..100
     constexpr int kSettingRadioAutoTune = 13;     // FEA_ART: 0..1
@@ -123,22 +123,22 @@ namespace
     {
         switch (category)
         {
-            case NexionSettingsMenu::Map: return "MAPA";
-            case NexionSettingsMenu::Controls: return "CONTROLES";
-            case NexionSettingsMenu::Game: return "JOGO";
-            case NexionSettingsMenu::Audio: return "ÁUDIO";
-            case NexionSettingsMenu::Settings: return "CONFIGURAÇÕES";
-            default: return "MAPA";
+            case NexionSettingsMenu::Map: return "MAP";
+            case NexionSettingsMenu::Controls: return "CONTROLS";
+            case NexionSettingsMenu::Game: return "GAME";
+            case NexionSettingsMenu::Audio: return "AUDIO";
+            case NexionSettingsMenu::Settings: return "SETTINGS";
+            default: return "MAP";
         }
     }
 
     const char* const* SectionLabels(NexionSettingsMenu::Category category, int& count)
     {
-        static const char* map[] = { "Mapa", "Radar", "Legenda" };
-        static const char* controls[] = { "Toque" };
-        static const char* game[] = { "Câmera" };
-        static const char* audio[] = { "Geral", "Rádio" };
-        static const char* settings[] = { "Gráficos", "Tela" };
+        static const char* map[] = { "Map", "Radar", "Legend" };
+        static const char* controls[] = { "Touch" };
+        static const char* game[] = { "Camera" };
+        static const char* audio[] = { "General", "Radio" };
+        static const char* settings[] = { "Graphics", "Screen" };
 
         count = 3;
         switch (category)
@@ -162,8 +162,8 @@ namespace
 
     bool NativeSettingsReady()
     {
-        // O menu só pode ser aberto após o GTA carregar a partida; nesse momento a
-        // tabela está inicializada e pode ser lida/escrita diretamente.
+        // The menu can only be opened after GTA loads the match; at that moment the
+        // table is initialized and can be read/written directly.
         return g_libGTASA != 0 && pGame != nullptr && pGame->IsGameLoaded();
     }
 
@@ -283,33 +283,33 @@ namespace
 
     const char* EnabledLabel(int value)
     {
-        return value != 0 ? "Ativado" : "Desativado";
+        return value != 0 ? "Enabled" : "Disabled";
     }
 
     const char* SteeringModeLabel(int value)
     {
         switch (value)
         {
-            case 0: return "Analógico";
-            case 1: return "Botões";
-            case 2: return "Deslizar";
-            default: return "Analógico";
+            case 0: return "Analog";
+            case 1: return "Buttons";
+            case 2: return "Swipe";
+            default: return "Analog";
         }
     }
 
     const char* TouchLayoutLabel(int value)
     {
-        return value == 0 ? "Clássico" : "Adaptado";
+        return value == 0 ? "Classic" : "Adapted";
     }
 
     const char* TargetingModeLabel(int value)
     {
-        return value == 0 ? "Mira fixa" : "Mira livre";
+        return value == 0 ? "Fixed aim" : "Free aim";
     }
 
     const char* CameraHeightLabel(int value)
     {
-        return value == 0 ? "Normal" : "Alta";
+        return value == 0 ? "Normal" : "High";
     }
 
     const char* RadioStationLabel(int value)
@@ -317,14 +317,14 @@ namespace
         static const char* const stations[] = {
             "", "Playback FM", "K-Rose", "K-DST", "Bounce FM", "SF-UR",
             "Radio Los Santos", "Radio X", "CSR 103.9", "K-Jah West",
-            "Master Sounds", "WCTR", "Desativada"
+            "Master Sounds", "WCTR", "Disabled"
         };
-        return value >= 1 && value <= 12 ? stations[value] : "Desativada";
+        return value >= 1 && value <= 12 ? stations[value] : "Disabled";
     }
 
     const char* QualityLabel(int value)
     {
-        static const char* const labels[] = { "Baixa", "Normal", "Alta", "Muito alta" };
+        static const char* const labels[] = { "Low", "Normal", "High", "Very high" };
         return labels[std::max(0, std::min(value, 3))];
     }
 
@@ -336,7 +336,7 @@ namespace
 
     const char* ShadowLabel(int value)
     {
-        static const char* const labels[] = { "Desativada", "Normal", "Alta" };
+        static const char* const labels[] = { "Disabled", "Normal", "High" };
         return labels[std::max(0, std::min(value, 2))];
     }
 
@@ -364,10 +364,10 @@ namespace
 
     const char* DistanceLabel(int value)
     {
-        if (value >= 90) return "Ilimitada";
-        if (value >= 65) return "Alta";
-        if (value >= 35) return "Média";
-        return "Baixa";
+        if (value >= 90) return "Unlimited";
+        if (value >= 65) return "High";
+        if (value >= 35) return "Medium";
+        return "Low";
     }
 
     const char* FrameRateLabel(int value)
@@ -429,8 +429,8 @@ namespace
 
     bool ApplyDrawDistance(int value)
     {
-        // MOB_DD mantém a preferência oficial do GTA, enquanto o controlador
-        // de renderização aplica o far clip/LOD correspondente no mesmo quadro.
+        // MOB_DD keeps GTA's official preference, while the render
+        // controller applies the corresponding far clip/LOD in the same frame.
         const int selected = std::max(0, std::min(value, 100));
         if (!WriteNativeSetting(kSettingDrawDistance, 0, 100, selected))
         {
@@ -610,9 +610,9 @@ void NexionSettingsMenu::captureAndSaveSettings()
 
 void NexionSettingsMenu::applySavedSettingsOnStartup()
 {
-    // MobileSettings e os subsistemas de áudio/câmera só são confiáveis após o
-    // jogador local existir. A UI chama este método nesse ponto e a flag impede
-    // reaplicações a cada quadro.
+    // MobileSettings and the audio/camera subsystems are only reliable after the
+    // local player exists. The UI calls this method at that point and the flag prevents
+    // reapplications every frame.
     if (m_savedSettingsAppliedOnStartup || !NativeSettingsReady())
     {
         return;
@@ -624,15 +624,15 @@ void NexionSettingsMenu::applySavedSettingsOnStartup()
 
 void NexionSettingsMenu::show()
 {
-    // O menu sempre começa em Configurações → Gráficos, como solicitado.
+    // The menu always starts at Settings → Graphics, as requested.
     m_category = Settings;
     m_selectedSection[Settings] = 0;
     m_optionScroll[Settings][0] = 0;
     m_touchActive = false;
     m_draggingNativeSensitivity = false;
     m_draggingCameraAudioSlider = false;
-    // Também atualiza a tela a partir do arquivo caso ele tenha sido alterado
-    // entre sessões, sem depender de valores que ficaram na memória.
+    // Also refreshes the screen from the file in case it has been changed
+    // between sessions, without relying on values kept in memory.
     restoreSavedSettings();
     m_savedSettingsAppliedOnStartup = true;
 
@@ -677,7 +677,7 @@ NexionSettingsMenu::LayoutMetrics NexionSettingsMenu::buildLayout() const
 
     const float menuWidth = std::min(layout.display.x - 48.0f * layout.scale, 1400.0f * layout.scale);
     const float left = (layout.display.x - menuWidth) * 0.5f;
-    // Mantém o painel no terço superior, em vez de centralizá-lo verticalmente.
+    // Keeps the panel in the upper third, instead of centering it vertically.
     const float top = std::max(38.0f * layout.scale, 86.0f * layout.scale);
     const float tabHeight = 44.0f * layout.scale;
     const float exitWidth = 158.0f * layout.scale;
@@ -697,8 +697,8 @@ NexionSettingsMenu::LayoutMetrics NexionSettingsMenu::buildLayout() const
 
     layout.contentMin = ImVec2(left, layout.headerMax.y + 16.0f * layout.scale);
 
-    // A altura do painel acompanha o conteúdo da seção ativa. Assim, a área
-    // de opções não conserva um bloco vazio grande abaixo das configurações.
+    // The panel height follows the content of the active section. This way, the
+    // options area doesn't keep a large empty block below the settings.
     const int selectedSection = std::max(0, m_selectedSection[static_cast<int>(m_category)]);
     int optionCount = 4;
     if (m_category == Controls) optionCount = 9;
@@ -712,7 +712,7 @@ NexionSettingsMenu::LayoutMetrics NexionSettingsMenu::buildLayout() const
     const float optionRowHeight = (m_category == Settings && selectedSection == 0)
         ? 45.0f * layout.scale
         : 50.0f * layout.scale;
-    // Sem rodapé de setas: o painel termina logo após a última opção visível.
+    // No arrow footer: the panel ends right after the last visible option.
     const float contentHeight = 6.0f * layout.scale + optionCount * optionRowHeight;
     layout.contentMax = ImVec2(left + menuWidth, layout.contentMin.y + contentHeight);
     layout.navigationMin = layout.contentMin;
@@ -765,8 +765,8 @@ void NexionSettingsMenu::drawControlEditor(ImGuiRenderer* renderer)
         }
     }
 
-    // A prévia usa o mesmo desenho real do HUD do jogo; apenas o overlay e
-    // o contorno de seleção são específicos do editor.
+    // The preview uses the same real drawing as the in-game HUD; only the overlay and
+    // the selection outline are specific to the editor.
     DrawNexionEditorHudPreview(ImGui::GetBackgroundDrawList(), display, scale,
                                m_controlEditorContext);
 
@@ -788,21 +788,21 @@ void NexionSettingsMenu::drawControlEditor(ImGuiRenderer* renderer)
     renderer->drawRect(layout.vehicleTabMin, layout.vehicleTabMax,
                        !footSelected ? kSelectedTab : ImColor(12, 12, 12, 235), true);
     renderer->drawText(layout.footTabMin + ImVec2(42.0f * scale, 8.0f * scale),
-                       footSelected ? kTextDark : kTextPrimary, "Padrão", false, 12.0f * scale);
+                       footSelected ? kTextDark : kTextPrimary, "Default", false, 12.0f * scale);
     renderer->drawText(layout.vehicleTabMin + ImVec2(38.0f * scale, 8.0f * scale),
-                       !footSelected ? kTextDark : kTextPrimary, "Veículo", false, 12.0f * scale);
+                       !footSelected ? kTextDark : kTextPrimary, "Vehicle", false, 12.0f * scale);
 
     renderer->drawRect(layout.backMin, layout.backMax, ImColor(244, 244, 244, 232), true);
     renderer->drawRect(layout.resetMin, layout.resetMax, ImColor(244, 244, 244, 232), true);
     renderer->drawRect(layout.saveMin, layout.saveMax, kBlue, true);
     renderer->drawText(layout.backMin + ImVec2(14.0f * scale, 8.0f * scale), kTextDark,
-                       "Sair", false, 11.0f * scale);
+                       "Exit", false, 11.0f * scale);
     renderer->drawText(layout.resetMin + ImVec2(10.0f * scale, 8.0f * scale), kTextDark,
-                       "Padrão", false, 11.0f * scale);
+                       "Default", false, 11.0f * scale);
     renderer->drawText(layout.saveMin + ImVec2(16.0f * scale, 8.0f * scale), kTextDark,
-                       "Salvar", false, 11.0f * scale);
+                       "Save", false, 11.0f * scale);
 
-    const char* selectedName = "Selecione um elemento";
+    const char* selectedName = "Select an element";
     if (m_controlEditorSelected >= 0)
         selectedName = NexionControls::EditorButtonName(m_controlEditorSelected);
     else if (IsHudSelection(m_controlEditorSelected))
@@ -810,7 +810,7 @@ void NexionSettingsMenu::drawControlEditor(ImGuiRenderer* renderer)
     renderer->drawText(layout.panelMin + ImVec2(18.0f * scale, 72.0f * scale), kTextPrimary,
                        selectedName, false, 12.0f * scale);
     renderer->drawText(layout.panelMin + ImVec2(18.0f * scale, 94.0f * scale), kTextMuted,
-                       "Arraste o elemento para mudar sua posição", false, 9.0f * scale);
+                       "Drag the element to change its position", false, 9.0f * scale);
 
     float opacity = 1.0f;
     float buttonSize = 82.0f * scale;
@@ -829,7 +829,7 @@ void NexionSettingsMenu::drawControlEditor(ImGuiRenderer* renderer)
     const float sizeValue = buttonSize / scale;
     const float maxSizeValue = IsHudSelection(m_controlEditorSelected) ? 640.0f : 240.0f;
     renderer->drawText(layout.panelMin + ImVec2(18.0f * scale, layout.panelMax.y - 68.0f * scale),
-                       kTextPrimary, "Transparência", false, 10.0f * scale);
+                       kTextPrimary, "Opacity", false, 10.0f * scale);
     renderer->drawText(ImVec2(layout.panelMax.x - 54.0f * scale,
                               layout.panelMax.y - 68.0f * scale), kTextPrimary,
                        std::to_string(static_cast<int>(std::lround(opacityValue))) + "%",
@@ -840,7 +840,7 @@ void NexionSettingsMenu::drawControlEditor(ImGuiRenderer* renderer)
                               layout.opacityMax.y), kBlue, true);
 
     renderer->drawText(layout.panelMin + ImVec2(18.0f * scale, layout.panelMax.y - 38.0f * scale),
-                       kTextPrimary, "Tamanho", false, 10.0f * scale);
+                       kTextPrimary, "Size", false, 10.0f * scale);
     renderer->drawText(ImVec2(layout.panelMax.x - 54.0f * scale,
                               layout.panelMax.y - 38.0f * scale), kTextPrimary,
                        std::to_string(static_cast<int>(std::lround(sizeValue))),
@@ -997,9 +997,9 @@ void NexionSettingsMenu::touchControlEditor(const ImVec2& pos, TouchType type)
                 NexionControls::GetEditorButton(m_controlEditorContext, id, display, center, elementSize, opacity);
             center = pos + m_controlEditorDragOffset;
 
-            // Os HUDs não são quadrados: Status é uma faixa horizontal e o
-            // velocímetro é um painel 340x124. Usar elementSize como metade
-            // dos dois eixos criava uma margem vertical artificial enorme.
+            // The HUDs are not square: the Status is a horizontal strip and the
+            // speedometer is a 340x124 panel. Using elementSize as half of both
+            // axes created a huge artificial vertical margin.
             float halfX = elementSize * 0.5f;
             float halfY = halfX;
             if (hud)
@@ -1081,16 +1081,16 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
     }
 
     renderer->drawRect(layout.exitMin, layout.exitMax, ImColor(0, 0, 0, 72), true);
-    const ImVec2 exitTextSize = renderer->calculateTextSize("SAIR", 13.0f * scale);
+    const ImVec2 exitTextSize = renderer->calculateTextSize("EXIT", 13.0f * scale);
     renderer->drawText(ImVec2((layout.exitMin.x + layout.exitMax.x - exitTextSize.x) * 0.5f,
                               layout.exitMin.y + 11.0f * scale),
-                       kTextMuted, "SAIR", false, 13.0f * scale);
+                       kTextMuted, "EXIT", false, 13.0f * scale);
 
     int sectionCount = 0;
     const char* const* sections = SectionLabels(m_category, sectionCount);
     const int currentSection = std::max(0, std::min(m_selectedSection[activeCategory], sectionCount - 1));
-    // Os botões laterais são independentes, com uma folga entre eles; não
-    // formam uma coluna contínua nem ficam visualmente colados.
+    // The side buttons are independent, with a gap between them; they do not
+    // form a continuous column or look visually glued together.
     const float navTop = layout.navigationMin.y + 2.0f * scale;
     const float navigationRowHeight = 44.0f * scale;
     const float navigationGap = 7.0f * scale;
@@ -1100,8 +1100,8 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
                             navTop + section * (navigationRowHeight + navigationGap));
         const ImVec2 rowMax(layout.navigationMax.x, rowMin.y + navigationRowHeight);
         const bool selected = section == currentSection;
-        // Mesmo as opções não selecionadas recebem um fundo escuro sutil, como
-        // na referência, preservando o branco apenas para a seleção atual.
+        // Even the unselected options receive a subtle dark background, as in
+        // the reference, preserving white only for the current selection.
         renderer->drawRect(rowMin, rowMax, selected ? kNavigationShade : kNavigationRowShade, true);
         renderer->drawText(rowMin + ImVec2(12.0f * scale, 10.0f * scale),
                            selected ? kTextDark : kTextPrimary,
@@ -1110,8 +1110,8 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
 
     const ImVec2 optionMin(layout.navigationMax.x + 1.0f * scale, layout.contentMin.y);
     const ImVec2 optionMax(layout.contentMax.x, layout.contentMax.y);
-    // Como na referência, somente as configurações à direita recebem o painel escuro.
-    // A coluna de seções fica diretamente sobre a cena do jogo.
+    // As in the reference, only the settings on the right receive the dark panel.
+    // The section column sits directly over the game scene.
     renderer->drawRect(optionMin, optionMax, kContentShade, true);
     const float labelX = optionMin.x + 15.0f * scale;
     const float valueX = optionMax.x - 15.0f * scale;
@@ -1153,53 +1153,53 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
         const int autoClimb = ReadNativeSetting(kSettingAutoClimb, 0, 1, 0);
         const int targeting = ReadNativeSetting(kSettingTargetingMode, 0, 1, 0);
 
-        drawOption("Editar controle", "Abrir editor", false, 0.0f);
-        drawOption("Modo de direção", SteeringModeLabel(steering), false, 0.0f);
-        drawOption("Acelerômetro", EnabledLabel(accelerometer), false, 0.0f);
-        drawOption("Inverter visualização", EnabledLabel(invertLook), false, 0.0f);
-        drawOption("Direção analógica da bicicleta", EnabledLabel(bikeAnalog), false, 0.0f);
-        drawOption("Sensibilidade do controle analógico", "", true, (sensitivity - 20.0f) / 25.0f);
-        drawOption("Subida automática", EnabledLabel(autoClimb), false, 0.0f);
-        drawOption("Modo de mira", TargetingModeLabel(targeting), false, 0.0f);
-        drawOption("Restaurar padrões", "", false, 0.0f);
+        drawOption("Edit control", "Open editor", false, 0.0f);
+        drawOption("Steering mode", SteeringModeLabel(steering), false, 0.0f);
+        drawOption("Accelerometer", EnabledLabel(accelerometer), false, 0.0f);
+        drawOption("Invert view", EnabledLabel(invertLook), false, 0.0f);
+        drawOption("Bicycle analog steering", EnabledLabel(bikeAnalog), false, 0.0f);
+        drawOption("Analog control sensitivity", "", true, (sensitivity - 20.0f) / 25.0f);
+        drawOption("Auto climb", EnabledLabel(autoClimb), false, 0.0f);
+        drawOption("Targeting mode", TargetingModeLabel(targeting), false, 0.0f);
+        drawOption("Restore defaults", "", false, 0.0f);
     }
     else if (m_category == Map)
     {
         char rangeValue[32]{};
         std::snprintf(rangeValue, sizeof(rangeValue), "%.0f m", NexionMiniMap::GetMiniMapBlipVisibilityRange());
-        drawOption("Exibir minimapa", "Ativado", false, 0.0f);
-        drawOption("Alcance de blips", rangeValue, true,
+        drawOption("Show minimap", "Enabled", false, 0.0f);
+        drawOption("Blip range", rangeValue, true,
                    (NexionMiniMap::GetMiniMapBlipVisibilityRange() - 200.0f) / 800.0f);
-        drawOption("Rota GPS por ruas", "Ativada", false, 0.0f);
-        drawOption("Zoom ao entrar em veículo", "Ativado", false, 0.0f);
-        drawOption("Legenda de locais", "Ativada", false, 0.0f);
-        drawOption("Mapa grande livre", "Ativado", false, 0.0f);
+        drawOption("GPS route by streets", "Enabled", false, 0.0f);
+        drawOption("Zoom when entering vehicle", "Enabled", false, 0.0f);
+        drawOption("Location legend", "Enabled", false, 0.0f);
+        drawOption("Free large map", "Enabled", false, 0.0f);
     }
     else if (m_category == Game)
     {
         const int cameraHeight = ReadNativeSetting(kSettingCameraHeight, 0, 1, 0);
-        drawOption("Altura da câmera do veículo", CameraHeightLabel(cameraHeight), false, 0.0f);
-        drawOption("Sensibilidade geral", "", true, GetNexionGeneralCameraSensitivity() / 100.0f);
-        drawOption("Sensibilidade em mira", "", true, GetNexionAimCameraSensitivity() / 100.0f);
-        drawOption("Restaurar padrões", "", false, 0.0f);
+        drawOption("Vehicle camera height", CameraHeightLabel(cameraHeight), false, 0.0f);
+        drawOption("General sensitivity", "", true, GetNexionGeneralCameraSensitivity() / 100.0f);
+        drawOption("Aim sensitivity", "", true, GetNexionAimCameraSensitivity() / 100.0f);
+        drawOption("Restore defaults", "", false, 0.0f);
     }
     else if (m_category == Audio)
     {
         const int section = std::max(0, std::min(m_selectedSection[Audio], 1));
         if (section == 0)
         {
-            drawOption("Volume geral", "", true, GetNexionMasterVolume());
-            drawOption("Volume da música", "", true, GetNexionMusicVolume());
-            drawOption("Restaurar padrões", "", false, 0.0f);
+            drawOption("Master volume", "", true, GetNexionMasterVolume());
+            drawOption("Music volume", "", true, GetNexionMusicVolume());
+            drawOption("Restore defaults", "", false, 0.0f);
         }
         else
         {
             const int autoTune = ReadNativeSetting(kSettingRadioAutoTune, 0, 1, 1);
             const int station = ReadNativeSetting(kSettingRadioStation, 1, 12, 12);
-            drawOption("Rádio auto-tune", EnabledLabel(autoTune), false, 0.0f);
+            drawOption("Radio auto-tune", EnabledLabel(autoTune), false, 0.0f);
             drawOption("Volume", "", true, GetNexionRadioVolume());
-            drawOption("Estação de rádio", RadioStationLabel(station), false, 0.0f);
-            drawOption("Restaurar padrões", "", false, 0.0f);
+            drawOption("Radio station", RadioStationLabel(station), false, 0.0f);
+            drawOption("Restore defaults", "", false, 0.0f);
         }
     }
     else
@@ -1214,18 +1214,18 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
             const int reflection = ReadNativeSetting(kSettingVehicleReflection, 0, 3, 1);
             const int renderScale = ReadNativeSetting(kSettingRenderScale, 0, 100, 65);
             const int frameLimit = pSettings ? pSettings->Get().iFPSCount : 120;
-            drawOption("Brilho da tela", "", true, brightness / 100.0f);
-            drawOption("Efeitos visuais", VisualEffectsLabel(textureQuality), false, 0.0f);
-            drawOption("Taxa de quadros", FrameRateLabel(frameLimit), false, 0.0f);
-            drawOption("Efeitos de partículas", EnabledLabel(GetNexionParticleEffectsEnabled()), false, 0.0f);
-            drawOption("Névoa", EnabledLabel(GetNexionDistanceFogEnabled()), false, 0.0f);
+            drawOption("Screen brightness", "", true, brightness / 100.0f);
+            drawOption("Visual effects", VisualEffectsLabel(textureQuality), false, 0.0f);
+            drawOption("Frame rate", FrameRateLabel(frameLimit), false, 0.0f);
+            drawOption("Particle effects", EnabledLabel(GetNexionParticleEffectsEnabled()), false, 0.0f);
+            drawOption("Distance fog", EnabledLabel(GetNexionDistanceFogEnabled()), false, 0.0f);
             const int trails = ReadNativeSetting(kSettingTrails, 0, 1, GetNexionSkidmarksEnabled() ? 1 : 0);
-            drawOption("Marcas de derrapagem", EnabledLabel(trails), false, 0.0f);
-            drawOption("Distância de desenho", DistanceLabel(distance), false, 0.0f);
-            drawOption("Qualidade das sombras", ShadowLabel(shadows), false, 0.0f);
-            drawOption("Qualidade do reflexo dos veículos", QualityLabel(reflection), false, 0.0f);
-            drawOption("Escala de renderização", "", true, renderScale / 100.0f);
-            drawOption("Restaurar padrões", "", false, 0.0f);
+            drawOption("Skid marks", EnabledLabel(trails), false, 0.0f);
+            drawOption("Draw distance", DistanceLabel(distance), false, 0.0f);
+            drawOption("Shadow quality", ShadowLabel(shadows), false, 0.0f);
+            drawOption("Vehicle reflection quality", QualityLabel(reflection), false, 0.0f);
+            drawOption("Render scale", "", true, renderScale / 100.0f);
+            drawOption("Restore defaults", "", false, 0.0f);
 
         }
         else if (section == 1)
@@ -1237,18 +1237,18 @@ void NexionSettingsMenu::draw(ImGuiRenderer* renderer)
                           static_cast<int>(std::lround(layout.display.y * renderScale / 100.0f)),
                           renderScale);
             const bool showFps = pSettings && pSettings->Get().iFPSCounter;
-            drawOption("Proporção", AspectRatioLabel(m_screenAspect), false, 0.0f);
-            drawOption("Resolução", resolution, false, 0.0f);
-            drawOption("Mostrar FPS", showFps ? "Ativado" : "Desativado", false, 0.0f);
-            drawOption("Restaurar padrões", "", false, 0.0f);
+            drawOption("Aspect ratio", AspectRatioLabel(m_screenAspect), false, 0.0f);
+            drawOption("Resolution", resolution, false, 0.0f);
+            drawOption("Show FPS", showFps ? "Enabled" : "Disabled", false, 0.0f);
+            drawOption("Restore defaults", "", false, 0.0f);
         }
         else
         {
-            drawOption("Exibir bate-papo", "Ativado", false, 0.0f);
-            drawOption("Tamanho do texto", "Normal", false, 0.0f);
-            drawOption("Opacidade", "100%", false, 0.0f);
-            drawOption("Tempo das mensagens", "5 segundos", false, 0.0f);
-            drawOption("Restaurar padrões", "", false, 0.0f);
+            drawOption("Show chat", "Enabled", false, 0.0f);
+            drawOption("Text size", "Normal", false, 0.0f);
+            drawOption("Opacity", "100%", false, 0.0f);
+            drawOption("Message duration", "5 seconds", false, 0.0f);
+            drawOption("Restore defaults", "", false, 0.0f);
         }
     }
 }
@@ -1384,7 +1384,7 @@ void NexionSettingsMenu::updateGraphicsScroll(const ImVec2& pos)
     const LayoutMetrics layout = buildLayout();
     const float movement = m_touchStart.y - pos.y;
     const int rowDelta = static_cast<int>(std::lround(movement / layout.rowHeight));
-    // Doze opções e espaço para sete linhas visíveis: sobram cinco passos.
+    // Twelve options and space for seven visible rows: five steps remain.
     m_optionScroll[Settings][0] = std::max(0, std::min(m_graphicsScrollStart + rowDelta, 5));
 }
 
@@ -1517,8 +1517,8 @@ void NexionSettingsMenu::handleTap(const ImVec2& pos)
             const int selectedScale = NextResolutionScale(current);
             if (WriteNativeSetting(kSettingRenderScale, 0, 100, selectedScale) && pSettings)
             {
-                // A resolução é persistida no momento da escolha, sem depender
-                // do fechamento do menu ou do encerramento do aplicativo.
+                // The resolution is persisted at the moment of selection, without relying
+                // on closing the menu or terminating the application.
                 pSettings->SaveNexionMenuSettings();
             }
         }

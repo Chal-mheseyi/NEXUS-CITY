@@ -60,21 +60,21 @@ public class ApkUpdateActivity extends AppCompatActivity {
             updateUrl = intent.getStringExtra("update_url");
             newVersion = intent.getStringExtra("new_version");
         } else {
-            safeShowToast("Erro: dados de atualização não recebidos");
+            safeShowToast("Erro: Update data not received.");
             finish();
             return;
         }
 
  
         if (isVersionAlreadyInstalled(newVersion)) {
-            safeShowToast("Esta versão do launcher já está instalada");
+            safeShowToast("This version of the launcher is already installed.");
             finish();
             return;
         }
 
          
         if (isApkAlreadyDownloaded(newVersion)) {
-            safeShowToast("A atualização já foi baixada, iniciando a instalação...");
+            safeShowToast("The update has already been downloaded, installation is beginning...");
             installUpdate(newVersion);
             return;
         }
@@ -105,7 +105,7 @@ public class ApkUpdateActivity extends AppCompatActivity {
                     "Atualização do launcher",
                     NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Notificações de download de atualizações do launcher");
+            channel.setDescription("Launcher update download notifications");
 
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
@@ -155,8 +155,8 @@ public class ApkUpdateActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Atualização concluída")
-                .setContentText("Launcher atualizado com sucesso!")
+                .setContentTitle("Update complete")
+                .setContentText("Launcher updated successfully!")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -175,12 +175,12 @@ public class ApkUpdateActivity extends AppCompatActivity {
 
         folder = getExternalFilesDir("updates");
         if (folder == null || (!folder.exists() && !folder.mkdirs())) {
-            safeShowToast("Não foi possível criar a pasta de download");
+            safeShowToast("The download folder could not be created.");
             finish();
             return;
         }
 
-        updateNotification("Baixando atualização", "Iniciando download...", 0, 100, true);
+        updateNotification("Downloading update", "Starting download...", 0, 100, true);
 
         createDownloadTask(updateUrl, folder.getPath(), newVersion).start();
     }
@@ -201,7 +201,7 @@ public class ApkUpdateActivity extends AppCompatActivity {
 
                     @Override
                     protected void pending(BaseDownloadTask task, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando atualização", "Preparando o download...", 0, 100, true);
+                        updateNotification("Downloading update", "Preparing the download...", 0, 100, true);
                     }
 
                     @Override
@@ -216,7 +216,7 @@ public class ApkUpdateActivity extends AppCompatActivity {
                             TextView textloading = findViewById(R.id.loading_text);
 
                             if (textloading != null) {
-                                textloading.setText("Baixando atualização do launcher...");
+                                textloading.setText("Downloading launcher update...");
                             }
                             if (textprogress != null) {
                                 textprogress.setText(Util.bytesIntoHumanReadable(soFarBytes) + " de " +
@@ -227,7 +227,7 @@ public class ApkUpdateActivity extends AppCompatActivity {
                             }
                         });
 
-                        updateNotification("Baixando atualização do launcher",
+                        updateNotification("Downloading launcher update",
                                 "Download: " + Util.bytesIntoHumanReadable(soFarBytes) + " / " + Util.bytesIntoHumanReadable(totalBytes),
                                 (int) progressPercent, 100, false);
                     }
@@ -235,14 +235,14 @@ public class ApkUpdateActivity extends AppCompatActivity {
                     @Override
                     protected void error(BaseDownloadTask task, Throwable e) {
                         isDownloadInProgress = false;
-                        safeShowToast("Ocorreu um erro ao baixar a atualização");
-                        updateNotification("Erro", "Erro no download", 0, 100, false);
+                        safeShowToast("An error occurred while downloading the update.");
+                        updateNotification("Erro", "Download error", 0, 100, false);
                         finish();
                     }
 
                     @Override
                     protected void connected(BaseDownloadTask task, String etag, boolean isContinue, int soFarBytes, int totalBytes) {
-                        updateNotification("Baixando atualização", "Conectado ao servidor", 0, 100, true);
+                        updateNotification("Downloading update", "Connected to the server", 0, 100, true);
                     }
 
                     @Override
@@ -253,14 +253,14 @@ public class ApkUpdateActivity extends AppCompatActivity {
                             TextView textloading = findViewById(R.id.loading_text);
 
                             if (textloading != null) {
-                                textloading.setText("Instalando atualização do launcher...");
+                                textloading.setText("Installing launcher update...");
                             }
                             if (textprogress != null) {
-                                textprogress.setText("Concluído");
+                                textprogress.setText("Completed");
                             }
                         });
 
-                        updateNotification("Atualização do launcher", "Download concluído, instalando...", 100, 100, false);
+                        updateNotification("Launcher update", "Download complete, installing...", 100, 100, false);
                         installUpdate(newVersion);
                     }
                 });
@@ -274,11 +274,11 @@ public class ApkUpdateActivity extends AppCompatActivity {
         mainHandler.post(() -> {
             TextView textloading = findViewById(R.id.loading_text);
             if (textloading != null) {
-                textloading.setText("Instalando atualização do launcher...");
+                textloading.setText("Installing launcher update...");
             }
         });
 
-        updateNotification("Instalação", "Instalando atualização do launcher...", 0, 0, true);
+        updateNotification("Installation", "Installing launcher update...", 0, 0, true);
 
         if (apkFile.exists()) {
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -305,11 +305,11 @@ public class ApkUpdateActivity extends AppCompatActivity {
                 mainHandler.postDelayed(() -> finish(), 1000);
 
             } catch (Exception e) {
-                safeShowToast("Não foi possível abrir a instalação do APK: " + e.getMessage());
+                safeShowToast("Unable to open APK installation.: " + e.getMessage());
                 finish();
             }
         } else {
-            safeShowToast("Arquivo APK não encontrado: " + apkPath);
+            safeShowToast("APK file not found: " + apkPath);
             finish();
         }
     }

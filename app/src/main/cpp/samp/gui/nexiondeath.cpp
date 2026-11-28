@@ -21,18 +21,18 @@ extern CNetGame* pNetGame;
 
 namespace
 {
-    // O GM (GmNexion/gamemodes/GM.pwn) reanima o jogador 3 segundos após a morte
-    // (OnPlayerDeath -> SetTimerEx("RespawnPlayer", 3000)). A contagem da tela
-    // acompanha esse tempo para o jogador ver a reanimação chegando.
+    // The GM (GmNexion/gamemodes/GM.pwn) revives the player 3 seconds after death
+    // (OnPlayerDeath -> SetTimerEx("RespawnPlayer", 3000)). The screen countdown
+    // follows this time so the player sees the revival coming.
     constexpr uint32_t kDeathRespawnMs = 3000;
 
-    // Sprite do desmaio (pato tonto 3D) — imagem RGBA 1024x1024 com fundo
-    // transparente, copiada para SAMP/death/death_monkey.rgba (o nome do arquivo
-    // é mantido por compatibilidade, mas o conteúdo é o sprite atual).
+    // Faint sprite (dizzy duck 3D) — RGBA 1024x1024 image with transparent
+    // background, copied to SAMP/death/death_monkey.rgba (the filename is kept
+    // for compatibility, but the content is the current sprite).
     constexpr int kMonkeyTextureWidth = 1024;
     constexpr int kMonkeyTextureHeight = 1024;
 
-    // Azul de destaque da tela de morte (DeepSkyBlue #00BFFF = 0, 191, 255).
+    // Highlight blue of the death screen (DeepSkyBlue #00BFFF = 0, 191, 255).
     constexpr unsigned char kAccentR = 0;
     constexpr unsigned char kAccentG = 191;
     constexpr unsigned char kAccentB = 255;
@@ -44,56 +44,56 @@ namespace
     char g_reasonText[96] = {0};
     char g_killerName[32] = {0};
 
-    // Textura do sprite de desmaio carregada sob demanda do storage (SAMP/death),
-    // no mesmo pipeline RenderWare usado pelos botões do HUD (nexioncontrols.cpp).
+    // Faint sprite texture loaded on demand from storage (SAMP/death), in the
+    // same RenderWare pipeline used by HUD buttons (nexioncontrols.cpp).
     RwTexture* g_monkeyTexture = nullptr;
     uint32_t g_monkeyNextAttempt = 0;
 
-    // Câmera de morte fixa: de cima do jogador (visual clássico), olhando direto
-    // para baixo, com altura confortável (zoom) para não ficar colada no corpo
-    // caído. A pose é calculada no LockCamera — estática, sem órbita/balanço.
+    // Fixed death camera: from above the player (classic look), looking straight
+    // down, at a comfortable height (zoom) so it isn't glued to the fallen body.
+    // The pose is calculated in LockCamera — static, no orbit/sway.
 
-    // Último displaySize/scale usados no desenho — o hit-test do toque usa os mesmos.
+    // Last displaySize/scale used in drawing — the touch hit-test uses the same.
     ImVec2 g_lastDisplaySize(0.0f, 0.0f);
     float g_lastScale = 1.0f;
 
-    // Regiões dos botões "Renascer" e "Chamar resgate" (toque).
+    // Regions of the "Respawn" and "Call rescue" buttons (touch).
     ImVec2 g_renascerMin(0.0f, 0.0f);
     ImVec2 g_renascerMax(0.0f, 0.0f);
     ImVec2 g_resgateMin(0.0f, 0.0f);
     ImVec2 g_resgateMax(0.0f, 0.0f);
 
-    // Mapeia o byte de motivo de morte do SA-MP (FindDeathReasonAndResponsiblePlayer)
-    // para o nome da arma/causa em português.
+    // Maps the SA-MP death reason byte (FindDeathReasonAndResponsiblePlayer)
+    // to the weapon/cause name in English.
     const char* DeathReasonName(uint8_t reason)
     {
         switch (reason)
         {
-            case 0: return "Socos";
-            case 1: return "Soco Inglês";
-            case 2: return "Taco de Golfe";
-            case 3: return "Cassetete";
-            case 4: return "Faca";
-            case 5: return "Taco de Beisebol";
-            case 6: return "Pá";
-            case 7: return "Taco de Sinuca";
+            case 0: return "Fists";
+            case 1: return "Brass Knuckles";
+            case 2: return "Golf Club";
+            case 3: return "Nightstick";
+            case 4: return "Knife";
+            case 5: return "Baseball Bat";
+            case 6: return "Shovel";
+            case 7: return "Pool Cue";
             case 8: return "Katana";
-            case 9: return "Motosserra";
+            case 9: return "Chainsaw";
             case 10:
             case 11: return "Dildo";
             case 12:
-            case 13: return "Vibrador";
-            case 14: return "Flores";
-            case 15: return "Bengala";
-            case 16: return "Granada";
-            case 17: return "Gás Lacrimogêneo";
-            case 18: return "Coquetel Molotov";
+            case 13: return "Vibrator";
+            case 14: return "Flowers";
+            case 15: return "Cane";
+            case 16: return "Grenade";
+            case 17: return "Tear Gas";
+            case 18: return "Molotov Cocktail";
             case 22: return "Colt 45";
-            case 23: return "Pistola Silenciada";
+            case 23: return "Silenced Pistol";
             case 24: return "Desert Eagle";
-            case 25: return "Escopeta";
-            case 26: return "Escopeta Serrada";
-            case 27: return "Escopeta SPAS-12";
+            case 25: return "Shotgun";
+            case 26: return "Sawed-off Shotgun";
+            case 27: return "SPAS-12 Shotgun";
             case 28: return "Micro Uzi";
             case 29: return "MP5";
             case 30: return "AK-47";
@@ -101,25 +101,25 @@ namespace
             case 32: return "Tec-9";
             case 33: return "Rifle";
             case 34: return "Sniper";
-            case 35: return "Lança-Foguetes";
-            case 36: return "Míssil Teleguiado";
-            case 37: return "Lança-Chamas";
+            case 35: return "Rocket Launcher";
+            case 36: return "Homing Missile";
+            case 37: return "Flamethrower";
             case 38: return "Minigun";
-            case 39: return "Explosivo";
-            case 40: return "Detonador";
+            case 39: return "Explosive";
+            case 40: return "Detonator";
             case 41: return "Spray";
-            case 42: return "Extintor";
-            case 43: return "Câmera";
-            case 44: return "Visão Noturna";
-            case 45: return "Infravermelho";
-            case 46: return "Paraquedas";
-            case 49: return "Veículo";
-            case 50: return "Atropelamento";
-            case 51: return "Explosão";
+            case 42: return "Fire Extinguisher";
+            case 43: return "Camera";
+            case 44: return "Night Vision";
+            case 45: return "Infrared";
+            case 46: return "Parachute";
+            case 49: return "Vehicle";
+            case 50: return "Run Over";
+            case 51: return "Explosion";
             case 52: return "Drive-by";
-            case 53: return "Afogamento";
-            case 54: return "Queda";
-            default: return "Desconhecida";
+            case 53: return "Drowning";
+            case 54: return "Fall";
+            default: return "Unknown";
         }
     }
 
@@ -140,7 +140,7 @@ namespace
         std::FILE* file = std::fopen(path, "rb");
         if (!file)
         {
-            FLog("NexionDeath: asset ausente: %s", path);
+            FLog("NexionDeath: missing asset: %s", path);
             return false;
         }
 
@@ -168,7 +168,7 @@ namespace
         if (!ok)
         {
             RwImageDestroy(image);
-            FLog("NexionDeath: asset incompleto: %s", path);
+            FLog("NexionDeath: incomplete asset: %s", path);
             return false;
         }
 
@@ -190,7 +190,7 @@ namespace
         }
 
         RwTextureSetFilterMode(g_monkeyTexture, rwFILTERLINEAR);
-        FLog("NexionDeath: textura do macaco carregada");
+        FLog("NexionDeath: monkey texture loaded");
         return true;
     }
 
@@ -208,7 +208,7 @@ namespace
                       ImVec2(center.x - size.x * 0.5f, center.y - size.y * 0.5f), color, text);
     }
 
-    // Linha de batimento cardíaco (ECG) que flanqueia o título "DESMAIADO".
+    // Heartbeat line (ECG) that flanks the "FAINTED" title.
     void DrawHeartbeat(ImDrawList* draw, const ImVec2& origin, float width, float height,
                        float thickness, ImU32 color, bool mirror)
     {
@@ -216,8 +216,8 @@ namespace
         points[0] = ImVec2(0.00f, 0.50f);
         points[1] = ImVec2(0.30f, 0.50f);
         points[2] = ImVec2(0.36f, 0.40f);
-        points[3] = ImVec2(0.46f, 0.10f);   // pico para cima
-        points[4] = ImVec2(0.54f, 0.90f);   // pico para baixo
+        points[3] = ImVec2(0.46f, 0.10f);   // peak upwards
+        points[4] = ImVec2(0.54f, 0.90f);   // peak downwards
         points[5] = ImVec2(0.62f, 0.42f);
         points[6] = ImVec2(0.68f, 0.50f);
         points[7] = ImVec2(1.00f, 0.50f);
@@ -230,7 +230,7 @@ namespace
         draw->AddPolyline(points, 8, color, 0, thickness);
     }
 
-    // Ícone de relógio (círculo + ponteiros de 12h e 3h).
+    // Clock icon (circle + 12h and 3h hands).
     void DrawClockIcon(ImDrawList* draw, const ImVec2& center, float size, ImU32 color, float thickness)
     {
         draw->AddCircle(center, size * 0.5f, color, 24, thickness);
@@ -238,18 +238,18 @@ namespace
         draw->AddLine(center, ImVec2(center.x + size * 0.24f, center.y), color, thickness);
     }
 
-    // Ícone de pessoa (cabeça + ombros) usado antes do "Morto por:".
+    // Person icon (head + shoulders) used before "Killed by:".
     void DrawUserIcon(ImDrawList* draw, const ImVec2& center, float size, ImU32 color, float thickness)
     {
-        // Cabeca: circulo.
+        // Head: circle.
         draw->AddCircle(ImVec2(center.x, center.y - size * 0.40f), size * 0.20f, color, 24, thickness);
 
-        // Ombros: arco simplificado usando PathArcTo (1 chamada em vez de 18 linhas).
+        // Shoulders: simplified arc using PathArcTo (1 call instead of 18 lines).
         const float domeRadius = size * 0.46f;
         const float domeCenterY = center.y + size * 0.26f;
         const float rx = domeRadius;
         const float ry = domeRadius * 0.7f;
-        // Desenha o semiarco (ombros) com 10 segmentos.
+        // Draws the semi-arc (shoulders) with 10 segments.
         constexpr int kDomeSegments = 10;
         const float kPi = 3.14159265f;
         for (int i = 0; i < kDomeSegments; ++i)
@@ -262,13 +262,13 @@ namespace
         }
     }
 
-    // Ícone de recarregar/renascer (arco circular com seta), usado no botão "Renascer".
+    // Reload/respawn icon (circular arc with arrow), used in the "Respawn" button.
     void DrawRefreshIcon(ImDrawList* draw, const ImVec2& center, float size, ImU32 color, float thickness)
     {
         const float radius = size * 0.5f;
         const int segments = 20;
-        const float start = -3.14159265f * 0.5f;   // topo
-        const float sweep = 3.14159265f * 1.7f;    // ~306° no sentido horário
+        const float start = -3.14159265f * 0.5f;   // top
+        const float sweep = 3.14159265f * 1.7f;    // ~306° clockwise
         ImVec2 last;
         for (int i = 0; i <= segments; ++i)
         {
@@ -278,7 +278,7 @@ namespace
             last = point;
         }
 
-        // Seta no fim do arco.
+        // Arrow at the end of the arc.
         const float tipAngle = start + sweep;
         const ImVec2 tip(center.x + std::cos(tipAngle) * radius, center.y + std::sin(tipAngle) * radius);
         const float tang = tipAngle + 3.14159265f * 0.5f;
@@ -289,7 +289,7 @@ namespace
         draw->AddLine(tip, tip - dir * arrowLen - perp * arrowLen * 0.5f, color, thickness);
     }
 
-    // Ícone de telefone (fone de ouvido + bocal + arco), usado no "Chamar resgate".
+    // Phone icon (earpiece + mouthpiece + arc), used in "Call rescue".
     void DrawPhoneIcon(ImDrawList* draw, const ImVec2& center, float size, ImU32 color, float thickness)
     {
         const float r = size * 0.5f;
@@ -310,7 +310,7 @@ namespace
         }
     }
 
-    // Fallback procedural caso a textura do sprite ainda não tenha carregado.
+    // Procedural fallback in case the sprite texture hasn't loaded yet.
     void DrawMonkeyFallback(ImDrawList* draw, const ImVec2& center, float size, ImU32 accent, ImU32 dark)
     {
         draw->AddCircleFilled(center, size * 0.5f, accent, 48);
@@ -341,8 +341,8 @@ namespace NexionDeath
         g_deathActive = true;
         g_deathStartTick = GetTickCount();
 
-        // Captura o motivo/killer no momento da morte. O FindPlayerPed é seguro
-        // aqui porque OnPlayerDied só é chamado dentro do jogo (CLocalPlayer::Process).
+        // Captures the reason/killer at the moment of death. FindPlayerPed is safe
+        // here because OnPlayerDied is only called inside the game (CLocalPlayer::Process).
         CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
         if (ped)
         {
@@ -368,36 +368,36 @@ namespace NexionDeath
         CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
         if (!ped || !ped->m_pPed) return;
 
-        // Câmera de morte fixa: de cima do jogador (visual clássico), olhando
-        // para o corpo caído, com altura confortável (zoom). A pose é escrita em
-        // todos os pontos que o render usa (CCam, matriz do CCamera e frame da
-        // RwCamera) com uma base ortonormal DESTRÓGIRA (right x up = at). Uma
-        // base espelhada (left-handed, right x up = -at) inverte a imagem e faz
-        // a vista parecer "de baixo para cima".
+        // Fixed death camera: from above the player (classic look), looking
+        // at the fallen body, at a comfortable height (zoom). The pose is written
+        // at all points the render uses (CCam, CCamera matrix and RwCamera frame)
+        // with a RIGHT-HANDED orthonormal basis (right x up = at). A mirrored
+        // basis (left-handed, right x up = -at) flips the image and makes the
+        // view appear "upside down".
         const CVector pos = ped->m_pPed->GetPosition();
         const float camHeight = 8.0f;
         const CVector source(pos.x, pos.y, pos.z + camHeight);
         const CVector right(-1.0f, 0.0f, 0.0f);
         const CVector up(0.0f, 1.0f, 0.0f);
-        const CVector at(0.0f, 0.0f, -1.0f);   // direção da visão: para baixo
+        const CVector at(0.0f, 0.0f, -1.0f);   // view direction: downwards
 
         CCamera& TheCamera = *reinterpret_cast<CCamera*>(g_libGTASA + (VER_x32 ? 0x00951FA8 : 0xBBA8D0));
         CMatrix& mat = TheCamera.m_mCameraMatrix;
 
-        // 1) Câmera ativa (CCam): modo fixo + valores fixos, caso o jogo releia daqui.
+        // 1) Active camera (CCam): fixed mode + fixed values, in case the game rereads from here.
         CCam& cam = TheCamera.GetActiveCamera();
         cam.m_nMode = MODE_FIXED;
         cam.Source = source;
         cam.Front  = at;
         cam.Up     = up;
 
-        // 2) Matriz do CCamera (a usada no cálculo do render).
+        // 2) CCamera matrix (the one used in render calculation).
         mat.m_right   = right;
         mat.m_forward = up;
         mat.m_up      = at;
         mat.m_pos     = source;
 
-        // 3) Frame da RwCamera — a view final do render (modelling e ltm).
+        // 3) RwCamera frame — the final render view (modelling and ltm).
         if (TheCamera.m_pRwCamera)
         {
             RwFrame* frame = RwCameraGetFrame(TheCamera.m_pRwCamera);
@@ -417,9 +417,9 @@ namespace NexionDeath
 
     bool IsPlayerDead()
     {
-        // A tela fica ativa do momento da morte até o respawn concluído (Spawn()).
-        // Não consulta o ped aqui: o GTA restaura a vida do ped no fim da sequência
-        // de morte e isso não pode esconder a tela nem liberar o respawn automático.
+        // The screen is active from the moment of death until respawn is completed (Spawn()).
+        // It doesn't query the ped here: GTA restores the ped's health at the end of the death
+        // sequence and this must not hide the screen or release automatic respawn.
         if (!pGame || !pNetGame || !pNetGame->GetPlayerPool()) return false;
         return g_deathActive;
     }
@@ -444,34 +444,34 @@ namespace NexionDeath
         g_resgateMin = ImVec2(0.0f, 0.0f);
         g_resgateMax = ImVec2(0.0f, 0.0f);
 
-        // A câmera de morte é apenas sobrescrita por frame (LockCamera); ao
-        // parar de escrever, o jogo retoma o controle normal sozinho no Spawn().
+        // The death camera is only overwritten per frame (LockCamera); when it stops
+        // writing, the game resumes normal control on its own in Spawn().
     }
 
     void HandleTouch(int type, int x, int y)
     {
         const ImVec2 point(static_cast<float>(x), static_cast<float>(y));
 
-        // Botão "Renascer": só existe depois que a contagem termina.
+        // "Respawn" button: only exists after the countdown finishes.
         const bool canRespawn = g_deathActive &&
                                 (GetTickCount() - g_deathStartTick) >= kDeathRespawnMs;
         if (type == 2 && canRespawn && g_renascerMax.x > g_renascerMin.x &&
             point.x >= g_renascerMin.x && point.x <= g_renascerMax.x &&
             point.y >= g_renascerMin.y && point.y <= g_renascerMax.y)
         {
-            // Marca o pedido de respawn (liberado no fluxo de morte do cliente)
-            // e avisa a gamemode. O comando via RPC_ServerCommand não aparece no chat.
+            // Marks the respawn request (released in the client death flow)
+            // and notifies the gamemode. The command via RPC_ServerCommand does not appear in chat.
             g_respawnRequested = true;
             if (pNetGame) pNetGame->SendChatCommand("/renascer");
             return;
         }
 
-        // Botão "Chamar resgate".
+        // "Call rescue" button.
         if (type == 2 && g_resgateMax.x > g_resgateMin.x &&
             point.x >= g_resgateMin.x && point.x <= g_resgateMax.x &&
             point.y >= g_resgateMin.y && point.y <= g_resgateMax.y)
         {
-            // Envia o comando via RPC_ServerCommand: não aparece no chat.
+            // Sends the command via RPC_ServerCommand: does not appear in chat.
             if (pNetGame) pNetGame->SendChatCommand("/resgate");
             return;
         }
@@ -480,8 +480,8 @@ namespace NexionDeath
 
     void Draw(ImDrawList* draw, const ImVec2& displaySize)
     {
-        // Só desenha enquanto a tela estiver ativa (morte detectada por
-        // OnPlayerDied). A tela permanece até o respawn concluído em Spawn().
+        // Only draws while the screen is active (death detected by
+        // OnPlayerDied). The screen remains until respawn is completed in Spawn().
         if (!draw || displaySize.x <= 0.0f || displaySize.y <= 0.0f || !pGame) return;
         if (!g_deathActive) return;
 
@@ -496,11 +496,11 @@ namespace NexionDeath
         const ImU32 white = ImColor(255, 255, 255, 255);
         const ImU32 softWhite = ImColor(226, 230, 236, 255);
 
-        // Overlay fullscreen translúcido: escuro com leve tom roxo no topo
-        // (referência FiveM). Translúcido de propósito: com o restart automático
-        // do GTA desativado (CGameLogic::ForceDeathRestart) e sem fade
-        // (CCamera::Fade), o jogador vê o personagem caído atrás da tela e a
-        // tela de morte por cima — sem apagão e sem o jogador "spawnando".
+        // Translucent fullscreen overlay: dark with a slight purple tone at the top
+        // (FiveM reference). Translucent on purpose: with GTA's automatic restart
+        // disabled (CGameLogic::ForceDeathRestart) and without fade
+        // (CCamera::Fade), the player sees the fallen character behind the screen
+        // and the death screen on top — with no blackout and no player "spawning".
         draw->AddRectFilledMultiColor(
             ImVec2(0.0f, 0.0f), displaySize,
             ImColor(38, 28, 55, 172),
@@ -510,7 +510,7 @@ namespace NexionDeath
 
         const ImVec2 center(displaySize.x * 0.5f, displaySize.y * 0.40f);
 
-        // Ícone do desmaio (textura, com fallback procedural).
+        // Faint icon (texture, with procedural fallback).
         const float monkeySize = 330.0f * scale;
         EnsureMonkeyTexture();
         if (g_monkeyTexture && g_monkeyTexture->raster)
@@ -524,9 +524,9 @@ namespace NexionDeath
             DrawMonkeyFallback(draw, center, monkeySize, accent, dark);
         }
 
-        // Cápsula "Você está" (fundo escuro, borda e texto verde-limão).
+        // "You are" capsule (dark background, border and lime-green text).
         const float capsuleFont = 20.0f * scale;
-        const char* capsuleText = "Você está";
+        const char* capsuleText = "You are";
         const ImVec2 capsuleSize = TextSize(capsuleText, capsuleFont);
         const float capsuleW = capsuleSize.x + 44.0f * scale;
         const float capsuleH = capsuleSize.y + 16.0f * scale;
@@ -537,11 +537,11 @@ namespace NexionDeath
         draw->AddRect(capsuleMin, capsuleMax, accent, capsuleH * 0.5f, 0, 1.5f * scale);
         DrawCentered(draw, capsuleCenter, capsuleText, capsuleFont, accent);
 
-        // Título "DESMAIADO" com batimentos cardíacos dos dois lados.
+        // "FAINTED" title with heartbeats on both sides.
         const float titleFont = 66.0f * scale;
         const ImVec2 titleCenter(center.x, capsuleMax.y + 52.0f * scale);
-        const ImVec2 titleSize = TextSize("DESMAIADO", titleFont);
-        DrawCentered(draw, titleCenter, "DESMAIADO", titleFont, accent);
+        const ImVec2 titleSize = TextSize("FAINTED", titleFont);
+        DrawCentered(draw, titleCenter, "FAINTED", titleFont, accent);
 
         const float heartW = 92.0f * scale;
         const float heartH = 26.0f * scale;
@@ -552,12 +552,12 @@ namespace NexionDeath
         DrawHeartbeat(draw, ImVec2(titleCenter.x + titleSize.x * 0.5f + heartGap, heartY),
                       heartW, heartH, 2.5f * scale, accent, true);
 
-        // "Morto por: <killer ou causa>" com ícone de pessoa à esquerda.
+        // "Killed by: <killer or cause>" with a person icon on the left.
         char motivo[160];
         if (g_hasKiller)
-            snprintf(motivo, sizeof(motivo), "Morto por: %s", g_killerName);
+            snprintf(motivo, sizeof(motivo), "Killed by: %s", g_killerName);
         else
-            snprintf(motivo, sizeof(motivo), "Morto por: %s", g_reasonText);
+            snprintf(motivo, sizeof(motivo), "Killed by: %s", g_reasonText);
 
         const float motivoFont = 24.0f * scale;
         const ImVec2 motivoSize = TextSize(motivo, motivoFont);
@@ -573,8 +573,8 @@ namespace NexionDeath
                              motivoCenter.y - motivoSize.y * 0.5f),
                       softWhite, motivo);
 
-        // Contagem regressiva antes de liberar o respawn manual. Quando acaba,
-        // o contador vira o botão "Renascer" (a gamemode NÃO respawna sozinha).
+        // Countdown before releasing manual respawn. When it ends,
+        // the counter becomes the "Respawn" button (the gamemode does NOT respawn automatically).
         const uint32_t elapsed = GetTickCount() - g_deathStartTick;
         const float remainingMs = std::max(0.0f, static_cast<float>(kDeathRespawnMs) - static_cast<float>(elapsed));
         const float progress = std::clamp(remainingMs / static_cast<float>(kDeathRespawnMs), 0.0f, 1.0f);
@@ -589,9 +589,9 @@ namespace NexionDeath
 
         if (!canRespawn)
         {
-            // Botão da contagem (fundo escuro, borda verde, relógio + texto).
+            // Countdown button (dark background, green border, clock + text).
             char secondsText[48];
-            snprintf(secondsText, sizeof(secondsText), "%d Segundos restantes", seconds);
+            snprintf(secondsText, sizeof(secondsText), "%d Seconds remaining", seconds);
             const ImVec2 btnTextSize = TextSize(secondsText, btnFont);
             const float btnW = btnIconSize + btnGap + btnTextSize.x + 72.0f * scale;
             const ImVec2 btnMin(btnCenter.x - btnW * 0.5f, btnCenter.y - btnH * 0.5f);
@@ -612,8 +612,8 @@ namespace NexionDeath
         }
         else
         {
-            // Botão "Renascer" (verde cheio) no lugar do contador.
-            const char* renascerText = "Renascer";
+            // "Respawn" button (solid green) in place of the counter.
+            const char* renascerText = "Respawn";
             const ImVec2 btnTextSize = TextSize(renascerText, btnFont);
             const float btnW = btnIconSize + btnGap + btnTextSize.x + 72.0f * scale;
             const ImVec2 btnMin(btnCenter.x - btnW * 0.5f, btnCenter.y - btnH * 0.5f);
@@ -631,10 +631,10 @@ namespace NexionDeath
                           dark, renascerText);
         }
 
-        // Botão "Chamar resgate" (canto inferior direito, verde-limão).
+        // "Call rescue" button (bottom right corner, lime-green).
         const float resH = 80.0f * scale;
         const float margin = 44.0f * scale;
-        const char* resText = "Chamar resgate";
+        const char* resText = "Call rescue";
         const float resFont = 26.0f * scale;
         const float resIconSize = 30.0f * scale;
         const float resGap = 12.0f * scale;

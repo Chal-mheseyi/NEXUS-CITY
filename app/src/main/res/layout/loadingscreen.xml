@@ -46,7 +46,7 @@
                 android:fontFamily="sans-serif-light"
                 android:textColor="#CCFFFFFF"
                 android:textSize="9sp"
-                android:text="PACMAN DE PANICAT, EU PREFIRO A R..."
+                android:text="PACMAN FROM PANICAT, I PREFER R..."
                 android:maxWidth="165dp"
                 android:ellipsize="end"
                 android:singleLine="true" />
@@ -122,7 +122,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
-                android:text="Carregando Recursos..." />
+                android:text="Loading Resources..." />
 
             <ProgressBar
                 android:id="@+id/loadingSpinner"

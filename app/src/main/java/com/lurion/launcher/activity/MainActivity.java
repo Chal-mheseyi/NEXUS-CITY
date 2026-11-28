@@ -272,8 +272,8 @@ public class MainActivity extends AppCompatActivity {
         if (playButton == null)
             return;
         boolean installed = IsGameInstalled();
-        playButton.setText(installed ? "JOGAR" : "ATUALIZAR");
-        playButton.setContentDescription(installed ? "Jogar" : "Atualizar jogo");
+        playButton.setText(installed ? "PLAY" : "UPDATE");
+        playButton.setContentDescription(installed ? "Play" : "Update");
         playButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 installed ? R.drawable.launcher_play_small : R.drawable.launcher_update_small,
                 0,
@@ -298,8 +298,8 @@ public class MainActivity extends AppCompatActivity {
                     launcherUpdatePromptVisible = true;
                     setLauncherLoadingProgress(96);
                     setLauncherLoadingText(
-                            "Atualização disponível",
-                            "Nova versão: " + updateInfo.getVersion());
+                            "Update available",
+                            "New version: " + updateInfo.getVersion());
                     showLauncherUpdateDialog(updateInfo);
                 });
             }
@@ -332,13 +332,13 @@ public class MainActivity extends AppCompatActivity {
 
     private void showLauncherUpdateDialog(UpdateInfo updateInfo) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Atualização do launcher disponível")
-                .setMessage("Uma nova versão do launcher está disponível: " + updateInfo.getVersion() +
-                        "\nAtualize para receber novos recursos e correções.")
-                .setPositiveButton("Atualizar", (dialog, which) -> {
+        builder.setTitle("Launcher update available.")
+                .setMessage("A new version of the launcher is available.: " + updateInfo.getVersion() +
+                        "\nUpdate to receive new features and bug fixes..")
+                .setPositiveButton("Update", (dialog, which) -> {
                     startLauncherUpdateActivity(updateInfo);
                 })
-                .setNegativeButton("Mais tarde", (dialog, which) -> {
+                .setNegativeButton("Later", (dialog, which) -> {
                     launcherUpdatePromptVisible = false;
                     pendingLauncherUpdate = null;
                     restoreLauncherLoadingText();
@@ -352,7 +352,7 @@ public class MainActivity extends AppCompatActivity {
         if (updateInfo == null || updateInfo.getUpdateUrl() == null ||
                 updateInfo.getUpdateUrl().trim().isEmpty()) {
             launcherUpdatePromptVisible = false;
-            safeShowToast("URL da atualização não configurada");
+            safeShowToast("Update URL not configured");
             restoreLauncherLoadingText();
             finishLauncherLoadingScreen();
             return;
@@ -362,11 +362,11 @@ public class MainActivity extends AppCompatActivity {
         launcherUpdateDownloading = true;
         pendingLauncherUpdate = updateInfo;
         setLauncherLoadingProgressDirect(0);
-        setLauncherLoadingText("Baixando atualização... 0%", "0 B / tamanho desconhecido");
+        setLauncherLoadingText("Downloading update... 0%", "0 B / unknown size");
 
         File updateDirectory = new File(getFilesDir(), "launcher_updates");
         if (!updateDirectory.exists() && !updateDirectory.mkdirs()) {
-            onLauncherDownloadFailed("Não foi possível preparar o armazenamento da atualização");
+            onLauncherDownloadFailed("It was not possible to prepare the update storage.");
             return;
         }
 
@@ -374,7 +374,7 @@ public class MainActivity extends AppCompatActivity {
                 updateInfo.getVersion().replaceAll("[^A-Za-z0-9_.-]", "_");
         downloadedLauncherApk = new File(updateDirectory, "launcher_" + safeVersion + ".apk");
         if (downloadedLauncherApk.exists() && !downloadedLauncherApk.delete()) {
-            onLauncherDownloadFailed("Não foi possível substituir o APK antigo");
+            onLauncherDownloadFailed("It was not possible to replace the old APK.");
             return;
         }
 
@@ -437,7 +437,7 @@ public class MainActivity extends AppCompatActivity {
                     targetApk.delete();
             } catch (Exception ignored) {
             }
-            String detail = e.getMessage() == null ? "erro desconhecido" : e.getMessage();
+            String detail = e.getMessage() == null ? "unknown error" : e.getMessage();
             runOnUiThread(() -> onLauncherDownloadFailed(detail));
         } finally {
             if (connection != null)
@@ -449,10 +449,10 @@ public class MainActivity extends AppCompatActivity {
         if (!launcherUpdateDownloading)
             return;
         String percent = totalBytes > 0 ? progress + "%" : "...";
-        String total = totalBytes > 0 ? Util.bytesIntoHumanReadable(totalBytes) : "tamanho desconhecido";
+        String total = totalBytes > 0 ? Util.bytesIntoHumanReadable(totalBytes) : "unknown size";
         setLauncherLoadingProgressDirect(progress);
         setLauncherLoadingText(
-                "Baixando atualização... " + percent,
+                "Downloading update... " + percent,
                 formatLauncherBytes(downloadedBytes) + " / " + total);
     }
 
@@ -464,7 +464,7 @@ public class MainActivity extends AppCompatActivity {
         setLauncherLoadingProgressDirect(100);
         long displayTotal = totalBytes > 0 ? totalBytes : downloadedBytes;
         setLauncherLoadingText(
-                "Download concluído",
+                "Download complete",
                 formatLauncherBytes(downloadedBytes) + " / " +
                         formatLauncherBytes(displayTotal));
         launcherLoadingHandler.postDelayed(() -> launchLauncherApkInstaller(apkFile), 900L);
@@ -474,8 +474,8 @@ public class MainActivity extends AppCompatActivity {
         launcherUpdateDownloading = false;
         launcherInstallStarted = false;
         launcherUpdatePromptVisible = false;
-        setLauncherLoadingText("Falha no download", "Tente novamente mais tarde");
-        safeShowToast("Não foi possível baixar a atualização: " + detail);
+        setLauncherLoadingText("Download failed.", "Try again later.");
+        safeShowToast("The update could not be downloaded.: " + detail);
         launcherLoadingHandler.postDelayed(() -> {
             restoreLauncherLoadingText();
             finishLauncherLoadingScreen();
@@ -484,7 +484,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void launchLauncherApkInstaller(File apkFile) {
         if (apkFile == null || !apkFile.exists()) {
-            onLauncherDownloadFailed("Arquivo APK não encontrado");
+            onLauncherDownloadFailed("APK file not found");
             return;
         }
 
@@ -503,7 +503,7 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(installIntent, LAUNCHER_UPDATE_REQUEST_CODE);
         } catch (Exception e) {
             launcherInstallStarted = false;
-            onLauncherDownloadFailed("não foi possível abrir a instalação");
+            onLauncherDownloadFailed("The installation could not be opened.");
         }
     }
 
@@ -527,9 +527,9 @@ public class MainActivity extends AppCompatActivity {
         TextView titleView = findViewById(R.id.launcher_loading_title);
         TextView infoView = findViewById(R.id.launcher_loading_terms);
         if (titleView != null)
-            titleView.setText("Carregando o jogo");
+            titleView.setText("Loading the game");
         if (infoView != null) {
-            infoView.setText("Eu já li e concordo com os Termos e Política de Privacidade");
+            infoView.setText("I have read and agree to the Terms and Privacy Policy.");
             infoView.setTextSize(6f);
             infoView.setVisibility(View.VISIBLE);
         }
@@ -603,7 +603,7 @@ public class MainActivity extends AppCompatActivity {
             permissionsGranted = allGranted;
 
             if (!allGranted) {
-                safeShowToast("Разрешение на микрофон не предоставлено. Голосовой чат будет недоступен.");
+                safeShowToast("Microphone permission denied. Voice chat will be unavailable..");
             }
             initializeApp();
         }
@@ -842,7 +842,7 @@ public class MainActivity extends AppCompatActivity {
             File f = new File(settingsDir, "settings.ini");
             writeIniValue(f, "client", "server", selectedServer);
         } catch (Exception e) {
-            safeShowToast("Ошибка сохранения сервера: " + e.getMessage());
+            safeShowToast("Server saving error: " + e.getMessage());
         }
     }
 
@@ -929,7 +929,7 @@ public class MainActivity extends AppCompatActivity {
             updateIntent.putExtra("new_version", newVersion);
             startActivityForResult(updateIntent, UPDATE_REQUEST_CODE);
         } catch (Exception e) {
-            safeShowToast("Ошибка запуска обновления: " + e.getMessage());
+            safeShowToast("Error starting update: " + e.getMessage());
             startGame();
         }
     }
@@ -941,13 +941,13 @@ public class MainActivity extends AppCompatActivity {
             startActivity(gameIntent);
 
         } catch (LinkageError e) {
-            Log.e("MainActivity", "Falha ao carregar uma biblioteca nativa do jogo", e);
-            safeShowToast("Falha ao carregar os componentes do jogo. Confira a instalação e a arquitetura do APK.");
+            Log.e("MainActivity", "Failed to load a native game library.", e);
+            safeShowToast("Failed to load game components. Check the APK installation and architecture.");
         } catch (ClassNotFoundException e) {
-            safeShowToast("Класс игры не найден. Запустите установку.");
+            safeShowToast("Game class not found. Run installation.");
             ToLoad();
         } catch (Exception e) {
-            safeShowToast("Ошибка запуска игры: " + e.getMessage());
+            safeShowToast("Game launch error: " + e.getMessage());
             ToLoad();
         }
     }
@@ -980,7 +980,7 @@ public class MainActivity extends AppCompatActivity {
             Intent loaderIntent = new Intent(this, InstallActivity.class);
             startActivityForResult(loaderIntent, LOADER_REQUEST_CODE);
         } catch (Exception e) {
-            safeShowToast("Ошибка запуска загрузчика: " + e.getMessage());
+            safeShowToast("Error starting bootloader: " + e.getMessage());
         }
     }
 
@@ -990,29 +990,29 @@ public class MainActivity extends AppCompatActivity {
 
         if (requestCode == LOADER_REQUEST_CODE) {
             if (resultCode == RESULT_OK) {
-                safeShowToast("Игра успешно установлена!");
+                safeShowToast("The game has been successfully installed!");
                 loadCurrentVersion();
                 updatePlayButtonState();
 
                 new Handler().postDelayed(() -> {
                     updatePlayButtonState();
                     if (IsGameInstalled()) {
-                        safeShowToast("Игра готова к запуску!");
+                        safeShowToast("The game is ready to launch!");
                     } else {
-                        safeShowToast("Игра не найдена после установки. Попробуйте еще раз.");
+                        safeShowToast("Game not found after installation. Try again.");
                     }
                 }, 1000);
             } else {
-                safeShowToast("Установка не завершена");
+                safeShowToast("Installation not completed");
             }
         }
 
         if (requestCode == UPDATE_REQUEST_CODE) {
             if (resultCode == RESULT_OK) {
                 loadCurrentVersion();
-                safeShowToast("Atualização instalada com sucesso!");
+                safeShowToast("Update installed successfully!");
             } else {
-                safeShowToast("Atualização não instalada. Iniciando a versão atual...");
+                safeShowToast("Update not installed. Starting current version..");
                 startGame();
             }
         }
@@ -1023,10 +1023,10 @@ public class MainActivity extends AppCompatActivity {
                     pendingLauncherUpdate.getVersion();
             launcherLoadingHandler.postDelayed(() -> {
                 if (expectedVersion != null && isLauncherVersionInstalled(expectedVersion)) {
-                    safeShowToast("Launcher atualizado. O aplicativo será reiniciado.");
+                    safeShowToast("Launcher updated. The app will restart.");
                     restartApp();
                 } else {
-                    safeShowToast("Instalação cancelada. O launcher atual continuará aberto.");
+                    safeShowToast("Installation canceled. The current launcher will remain open.");
                     restoreLauncherLoadingText();
                     finishLauncherLoadingScreen();
                 }
@@ -1112,22 +1112,22 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean checkValidNick(String nick) {
         if (nick == null || nick.trim().isEmpty()) {
-            safeShowToast("Введите никнейм");
+            safeShowToast("Enter your nickname");
             return false;
         }
 
         if (nick.length() < 3 || nick.length() > 20) {
-            safeShowToast("Ник должен быть от 3 до 20 символов");
+            safeShowToast("The nickname must be from 3 to 20 characters.");
             return false;
         }
 
         if (!Pattern.matches("^[a-zA-Z_]+$", nick)) {
-            safeShowToast("Ник может содержать только буквы и подчеркивания");
+            safeShowToast("The nickname can only contain letters and underscores.");
             return false;
         }
 
         if (!nick.contains("_")) {
-            safeShowToast("Ник должен содержать символ подчеркивания (_)");
+            safeShowToast("The nickname must contain the underscore character. (_)");
             return false;
         }
 
@@ -1163,10 +1163,10 @@ public class MainActivity extends AppCompatActivity {
             File settingsFile = new File(Api.GAME_CACHE_PATH, "SAMP/settings.ini");
             writeIniValue(settingsFile, "client", "server", serverName);
 
-            safeShowToast("Сервер изменен на: " + serverName);
+            safeShowToast("Server changed to: " + serverName);
 
         } catch (Exception e) {
-            safeShowToast("Ошибка сохранения сервера");
+            safeShowToast("Server saving error");
         }
     }
 

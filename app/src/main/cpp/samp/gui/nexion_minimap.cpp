@@ -31,8 +31,8 @@
 extern CGame* pGame;
 extern CJavaWrapper* pJavaWrapper;
 
-// Envia o destino selecionado pelo mapa customizado pelo mesmo fluxo de marcador
-// que o cliente usa quando o usuário escolhe um ponto no mapa nativo.
+// Sends the destination selected by the custom map through the same marker
+// flow the client uses when the user chooses a point on the native map.
 void NexionMapSendWaypoint(float x, float y, float z);
 
 namespace
@@ -40,20 +40,20 @@ namespace
     constexpr float kPi = 3.14159265358979323846f;
     constexpr float kWorldHalf = 3000.0f;
     constexpr float kWorldSize = kWorldHalf * 2.0f;
-    // Área mostrada pelo círculo. Com o minimapa maior, o alcance também cresce
-    // para manter a cartografia mais afastada e sem aspecto ampliado demais.
+    // Area shown by the circle. With the larger minimap, the range also grows
+    // to keep the cartography farther away and without an over-magnified look.
     constexpr float kOnFootRange = 600.0f;
     constexpr float kVehicleRange = 700.0f;
-    // No minimapa, pontos muito distantes não são presos na borda: eles só aparecem
-    // quando o jogador já está na região do local. O mapa grande continua completo.
+    // On the minimap, very distant points are not pinned to the edge: they only appear
+    // when the player is already in the location's region. The large map remains complete.
     float g_miniMapBlipVisibilityRange = 480.0f;
-    // Zoom discreto aplicado somente ao selecionar um item da legenda lateral.
+    // Subtle zoom applied only when selecting an item from the side legend.
     constexpr float kLegendFocusZoom = 0.56f;
-    // Destinos só são aceitos dentro desta distância de uma via real. Isso evita
-    // que água, praias e áreas sem rua virem marcadores ou linhas falsas.
+    // Destinations are only accepted within this distance of a real road. This avoids
+    // water, beaches and areas without a road becoming markers or fake lines.
     constexpr float kMaxDestinationRoadDistance = 60.0f;
-    // Ao sair mais que esta distância da polilinha, o GPS cria um novo caminho
-    // a partir da posição atual, tal como navegadores de rota fazem.
+    // When moving more than this distance from the polyline, the GPS creates a new path
+    // from the current position, just like route navigators do.
     constexpr float kRouteDeviationDistance = 35.0f;
     constexpr uint32_t kRouteRecalculationCooldownMs = 1200;
     constexpr float kDestinationArrivalDistance = 16.0f;
@@ -65,10 +65,10 @@ namespace
     constexpr int kServerBlipIconHeight = 32;
     constexpr size_t kMapBytesPerPixel = 4;
     constexpr size_t kServerBlipCount = 100;
-    // O pacote visual contém blip_1 até blip_194. O tipo 0 e IDs sem sprite
-    // continuam usando o ponto colorido para manter a compatibilidade SA-MP.
+    // The visual package contains blip_1 through blip_194. Type 0 and IDs without a sprite
+    // keep using the colored dot to maintain SA-MP compatibility.
     constexpr size_t kServerBlipTextureCount = 195;
-    // O modo de diagnóstico foi encerrado: a nova cartografia usa seu alpha original.
+    // Diagnostic mode has ended: the new cartography uses its original alpha.
     constexpr bool kDiagnosticOpaqueMap = false;
 
     struct ServerBlip
@@ -82,9 +82,9 @@ namespace
         uint8_t style = 0;
     };
 
-    // Pontos permanentes, exclusivamente locais. Cada novo local deve ser
-    // cadastrado aqui com nome, posição GTA e tipo do ícone; a legenda lateral
-    // do mapa grande é atualizada automaticamente.
+    // Permanent, exclusively local points. Each new location must be
+    // registered here with name, GTA position and icon type; the side legend
+    // of the large map is updated automatically.
     struct LocalMapBlip
     {
         const char* name = "";
@@ -94,15 +94,15 @@ namespace
     std::array<ServerBlip, kServerBlipCount> g_serverBlips{};
     constexpr size_t kLocalMapBlipCount = 3;
     const std::array<LocalMapBlip, kLocalMapBlipCount> kLocalMapBlips{{
-        { "Prefeitura", { true, 1481.0f, -1769.0f, 13.5f, 3, 0xFFFFFFFF, 0 } },
-        // Pontos temporários para validar que itens iguais ainda possuem posição e
-        // centralização independentes na legenda lateral.
-        { "Teste", { true, 1230.0f, -1380.0f, 13.5f, 35, 0xFFFFFFFF, 0 } },
-        { "Teste", { true, -1975.0f, 135.0f, 27.0f, 35, 0xFFFFFFFF, 0 } },
+        { "City Hall", { true, 1481.0f, -1769.0f, 13.5f, 3, 0xFFFFFFFF, 0 } },
+        // Temporary points to validate that identical items still have independent
+        // position and centering in the side legend.
+        { "Test", { true, 1230.0f, -1380.0f, 13.5f, 35, 0xFFFFFFFF, 0 } },
+        { "Test", { true, -1975.0f, 135.0f, 27.0f, 35, 0xFFFFFFFF, 0 } },
     }};
 
-    // A legenda agrupa locais pelo mesmo nome. Cada grupo preserva todos os seus
-    // índices e somente alterna qual posição está selecionada no momento.
+    // The legend groups locations by the same name. Each group preserves all of its
+    // indices and only alternates which position is currently selected.
     struct LocalMapBlipGroup
     {
         const char* name = "";
@@ -142,8 +142,8 @@ namespace
     }
     RwTexture* g_mapTexture = nullptr;
     RwTexture* g_destinationMarkerTexture = nullptr;
-    // As texturas são carregadas somente se o servidor realmente usar aquele tipo.
-    // Assim, os 194 assets não consomem memória de vídeo de uma vez.
+    // Textures are only loaded if the server actually uses that type.
+    // This way, the 194 assets don't consume video memory at once.
     std::array<RwTexture*, kServerBlipTextureCount> g_serverBlipTextures{};
     std::array<uint32_t, kServerBlipTextureCount> g_nextServerBlipTextureLoadAttempt{};
     uint32_t g_nextTextureLoadAttempt = 0;
@@ -152,8 +152,8 @@ namespace
     bool g_largeMapOpen = false;
     bool g_largeMapDragging = false;
 
-    // O modo de mapa livre também controla a ImageView Android da logo. A chamada
-    // é feita apenas quando o estado muda, não durante cada frame de renderização.
+    // Free map mode also controls the Android ImageView of the logo. The call
+    // is made only when the state changes, not during each render frame.
     void SetLargeMapOpenState(bool open)
     {
         if (g_largeMapOpen == open) return;
@@ -164,15 +164,15 @@ namespace
     ImVec2 g_largeMapLastTouch(0.0f, 0.0f);
     ImVec2 g_largeMapCenterUv(0.5f, 0.5f);
     ImVec2 g_lastDisplaySize(0.0f, 0.0f);
-    // Escala inicial para a camada livre. O mapa inteiro é renderizado e deslocado
-    // pela tela; não há mais uma janela UV quadrada recortando a cartografia.
+    // Initial scale for the free layer. The entire map is rendered and offset
+    // by the screen; there is no longer a square UV window cropping the cartography.
     float g_largeMapZoom = 0.45f;
     constexpr int kLargeMapTouchCount = 3;
     std::array<ImVec2, kLargeMapTouchCount> g_largeMapTouchPosition{};
     std::array<ImVec2, kLargeMapTouchCount> g_largeMapTouchStart{};
     std::array<bool, kLargeMapTouchCount> g_largeMapTouchDown{};
     std::array<bool, kLargeMapTouchCount> g_largeMapTouchMoved{};
-    // Índice do grupo lateral capturado por cada dedo; -1 significa toque livre no mapa.
+    // Index of the side group captured by each finger; -1 means a free touch on the map.
     std::array<int, kLargeMapTouchCount> g_largeMapLegendTouchIndex{ -1, -1, -1 };
     enum LargeMapLegendTouchAction
     {
@@ -186,14 +186,14 @@ namespace
     float g_largeMapPinchDistance = 0.0f;
     bool g_ignoreMapOpenTouchRelease = false;
 
-    // Destino escolhido pelo jogador no mapa customizado. As coordenadas ficam em
-    // UV para que mapa grande e minimapa compartilhem exatamente a mesma posição.
+    // Destination chosen by the player on the custom map. Coordinates are stored in
+    // UV so that large map and minimap share exactly the same position.
     bool g_destinationActive = false;
     ImVec2 g_destinationUv(0.5f, 0.5f);
 
-    // A malha viária é imutável depois do carregamento. Os trabalhos em segundo
-    // plano recebem uma cópia compartilhada dela e só publicam o resultado pela
-    // fila principal do jogo, portanto o render nunca aguarda I/O ou A*.
+    // The road mesh is immutable after loading. Background jobs receive a shared
+    // copy of it and only publish the result through the main game queue, so
+    // rendering never waits on I/O or A*.
     struct RoadEdge
     {
         int nodeId = 0;
@@ -234,9 +234,9 @@ namespace
     uint32_t g_nextRouteRecalculationTick = 0;
     size_t g_routeProgressSegment = 0;
 
-    // Estado visual exclusivo do minimapa. O alvo continua sendo calculado pelo
-    // GTA a cada frame, mas zoom e orientação chegam ao desenho gradualmente para
-    // eliminar saltos ao entrar/sair de veículos e ao trocar o heading da câmera.
+    // Visual state exclusive to the minimap. The target continues being calculated
+    // by GTA every frame, but zoom and orientation reach the drawing gradually to
+    // eliminate jumps when entering/exiting vehicles and when changing camera heading.
     bool g_miniMapMotionInitialized = false;
     float g_smoothedMiniMapHeading = 0.0f;
     float g_smoothedMiniMapWorldRange = kOnFootRange;
@@ -265,8 +265,8 @@ namespace
             value.clear();
             while (m_current < m_end && *m_current != '\"')
             {
-                // O nodes.json contém apenas chaves simples. Escapes não fazem
-                // parte desse formato e são rejeitados para manter o parser leve.
+                // nodes.json contains only simple keys. Escapes are not
+                // part of this format and are rejected to keep the parser light.
                 if (*m_current == '\\') return false;
                 value.push_back(*m_current++);
             }
@@ -551,12 +551,12 @@ namespace
                 if (!graph)
                 {
                     g_nextRoadGraphLoadAttempt = GetTickCount() + 5000;
-                    FLog("NexionMiniMap: nao foi possivel carregar nodes.json");
+                    FLog("NexionMiniMap: could not load nodes.json");
                     return;
                 }
 
                 g_roadGraph = graph;
-                FLog("NexionMiniMap: malha GPS carregada (%zu nos)", graph->nodes.size());
+                FLog("NexionMiniMap: GPS mesh loaded (%zu nodes)", graph->nodes.size());
                 if (g_destinationActive)
                     StartRoadRouteCalculationForDestination();
             });
@@ -604,9 +604,9 @@ namespace
 
         const size_t lastSegment = g_roadRoute.size() - 2;
         const size_t firstSegment = std::min(g_routeProgressSegment, lastSegment);
-        // A busca é limitada aos próximos segmentos. Assim, se duas ruas se
-        // cruzarem no mapa, o GPS não pula para uma volta futura da própria rota.
-        // Otimizacao: reduzido de 128 para 64 segmentos para projecao da rota.
+        // The search is limited to the next segments. This way, if two streets
+        // cross on the map, the GPS doesn't jump to a future loop of the route itself.
+        // Optimization: reduced from 128 to 64 segments for route projection.
         const size_t finalSegment = std::min(lastSegment, firstSegment + 64);
         result.segment = firstSegment;
         result.segmentProjection = 0.0f;
@@ -651,7 +651,7 @@ namespace
         if (DistanceSquared(playerX, playerY, targetX, targetY) > arrivalDistanceSquared) return false;
 
         ClearActiveDestination();
-        FLog("NexionMiniMap: destino alcancado, rota encerrada");
+        FLog("NexionMiniMap: destination reached, route ended");
         return true;
     }
 
@@ -702,7 +702,7 @@ namespace
         if (now < g_nextTextureLoadAttempt)
             return false;
 
-        g_nextTextureLoadAttempt = now + 30000; // Otimizacao: 30s em vez de 2.5s para evitar I/O na thread de render.
+        g_nextTextureLoadAttempt = now + 30000; // Optimization: 30s instead of 2.5s to avoid I/O on the render thread.
         if (!g_pszStorage || !RwImageCreate || !RwImageAllocatePixels || !RwImageDestroy ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate)
             return false;
@@ -713,7 +713,7 @@ namespace
         std::FILE* asset = std::fopen(assetPath, "rb");
         if (!asset)
         {
-            FLog("NexionMiniMap: asset RGBA ainda indisponivel: %s", assetPath);
+            FLog("NexionMiniMap: RGBA asset still unavailable: %s", assetPath);
             return false;
         }
 
@@ -722,7 +722,7 @@ namespace
         {
             if (image) RwImageDestroy(image);
             std::fclose(asset);
-            FLog("NexionMiniMap: falha ao alocar imagem RGBA");
+            FLog("NexionMiniMap: failed to allocate RGBA image");
             return false;
         }
 
@@ -742,7 +742,7 @@ namespace
         if (!readSucceeded)
         {
             RwImageDestroy(image);
-            FLog("NexionMiniMap: asset RGBA incompleto: %s", assetPath);
+            FLog("NexionMiniMap: incomplete RGBA asset: %s", assetPath);
             return false;
         }
 
@@ -754,7 +754,7 @@ namespace
                 for (int column = 0; column < kMapWidth; ++column)
                     rowPixels[static_cast<size_t>(column) * kMapBytesPerPixel + 3] = 255;
             }
-            FLog("NexionMiniMap: modo diagnostico opaco ativo");
+            FLog("NexionMiniMap: opaque diagnostic mode active");
         }
 
         RwRaster* raster = RwRasterCreate(kMapWidth, kMapHeight, 32, rwRASTERFORMAT8888 | rwRASTERTYPETEXTURE);
@@ -762,7 +762,7 @@ namespace
         {
             if (raster && RwRasterDestroy) RwRasterDestroy(raster);
             RwImageDestroy(image);
-            FLog("NexionMiniMap: falha ao criar raster %dx%d", kMapWidth, kMapHeight);
+            FLog("NexionMiniMap: failed to create %dx%d raster", kMapWidth, kMapHeight);
             return false;
         }
 
@@ -772,12 +772,12 @@ namespace
         if (!g_mapTexture)
         {
             if (RwRasterDestroy) RwRasterDestroy(raster);
-            FLog("NexionMiniMap: falha ao criar textura");
+            FLog("NexionMiniMap: failed to create texture");
             return false;
         }
 
         RwTextureSetFilterMode(g_mapTexture, rwFILTERLINEAR);
-        FLog("NexionMiniMap: textura RGBA carregada %dx%d", kMapWidth, kMapHeight);
+        FLog("NexionMiniMap: RGBA texture loaded %dx%d", kMapWidth, kMapHeight);
         return true;
     }
 
@@ -790,7 +790,7 @@ namespace
         if (now < g_nextDestinationMarkerLoadAttempt)
             return false;
 
-        g_nextDestinationMarkerLoadAttempt = now + 30000; // Otimizacao: 30s em vez de 2.5s.
+        g_nextDestinationMarkerLoadAttempt = now + 30000; // Optimization: 30s instead of 2.5s.
         if (!g_pszStorage || !RwImageCreate || !RwImageAllocatePixels || !RwImageDestroy ||
             !RwRasterCreate || !RwRasterSetFromImage || !RwTextureCreate)
             return false;
@@ -846,7 +846,7 @@ namespace
         }
 
         RwTextureSetFilterMode(g_destinationMarkerTexture, rwFILTERLINEAR);
-        FLog("NexionMiniMap: marcador de destino carregado");
+        FLog("NexionMiniMap: destination marker loaded");
         return true;
     }
 
@@ -872,9 +872,9 @@ namespace
         const uint32_t now = GetTickCount();
         if (now < g_nextServerBlipTextureLoadAttempt[type])
             return nullptr;
-        // Otimizacao: aumentado de 2.5s para 30s. O I/O de fopen/fread trava a
-        // thread de render quando o asset nao existe; espacar as tentativas
-        // evita micro-stutters repetidos por blips ausentes.
+        // Optimization: increased from 2.5s to 30s. The fopen/fread I/O blocks the
+        // render thread when the asset doesn't exist; spacing the attempts
+        // avoids repeated micro-stutters from missing blips.
         g_nextServerBlipTextureLoadAttempt[type] = now + 30000;
 
         if (!g_pszStorage || !RwImageCreate || !RwImageAllocatePixels || !RwImageDestroy ||
@@ -932,7 +932,7 @@ namespace
             return nullptr;
         }
         RwTextureSetFilterMode(texture, rwFILTERLINEAR);
-        FLog("NexionMiniMap: blip %u carregado", static_cast<unsigned int>(type));
+        FLog("NexionMiniMap: blip %u loaded", static_cast<unsigned int>(type));
         return texture;
     }
 
@@ -1067,7 +1067,7 @@ namespace
         return group.localIndices[static_cast<size_t>(group.selected)];
     }
 
-    // Estas rotinas são definidas junto à lógica de zoom do mapa grande abaixo.
+    // These routines are defined alongside the large map zoom logic below.
     void GetLargeMapSpans(const ImVec2& display, float& halfSpanX, float& halfSpanY);
     void ClampLargeMapCenter(float halfSpanX, float halfSpanY);
 
@@ -1075,8 +1075,8 @@ namespace
     {
         if (index < 0 || index >= static_cast<int>(kLocalMapBlips.size())) return;
         const ServerBlip& blip = kLocalMapBlips[static_cast<size_t>(index)].blip;
-        // Aproxima só um pouco o mapa ao focar um local. Se o jogador já deu um
-        // zoom maior manualmente, o valor dele é preservado.
+        // Only slightly zooms the map when focusing a location. If the player already
+        // set a larger zoom manually, their value is preserved.
         g_largeMapZoom = std::max(g_largeMapZoom, kLegendFocusZoom);
         g_largeMapCenterUv.x = std::clamp((blip.x + kWorldHalf) / kWorldSize, 0.0f, 1.0f);
         g_largeMapCenterUv.y = std::clamp((kWorldHalf - blip.y) / kWorldSize, 0.0f, 1.0f);
@@ -1133,8 +1133,8 @@ namespace
             const float centerY = layout.rowStart.y + rowHeight * 0.5f;
             const ImU32 previousColor = group.selected > 0 ? IM_COL32(245, 247, 250, 255) : IM_COL32(117, 122, 132, 180);
             const ImU32 nextColor = group.selected + 1 < group.count ? IM_COL32(245, 247, 250, 255) : IM_COL32(117, 122, 132, 180);
-            // A seta da área esquerda aponta para trás (<) e a da área direita
-            // aponta para frente (>). As áreas de toque permanecem inalteradas.
+            // The left arrow points back (<) and the right arrow
+            // points forward (>). Touch areas remain unchanged.
             draw->AddTriangleFilled(ImVec2(layout.previousStart.x, centerY),
                                     ImVec2(layout.previousEnd.x, centerY - 7.0f * scale),
                                     ImVec2(layout.previousEnd.x, centerY + 7.0f * scale), previousColor);
@@ -1167,9 +1167,10 @@ namespace
     {
         if (!subject) return 0.0f;
 
-        // Enquanto há deslocamento, o heading da entidade é a referência estável
-        // já usada pelo radar. Parado, o jogador pode girar a câmera sem alterar a
-        // matriz do ped/veículo; nesse caso, usa-se o vetor frontal da câmera ativa.
+        // While there's movement, the entity's heading is the stable reference
+        // already used by the radar. Standing still, the player can rotate the camera
+        // without changing the ped/vehicle matrix; in that case, the active camera's
+        // forward vector is used.
         float heading = subject->GetHeading();
         CPhysical* physical = static_cast<CPhysical*>(subject);
         const CVector& movement = physical->GetMoveSpeed();
@@ -1182,7 +1183,7 @@ namespace
         const float cameraHorizontalSquared = cameraFront.x * cameraFront.x + cameraFront.y * cameraFront.y;
         if (cameraHorizontalSquared > 0.0001f)
         {
-            // Mesma convenção de CPlaceable::GetHeading(): atan2(-forward.x, forward.y).
+            // Same CPlaceable::GetHeading() convention: atan2(-forward.x, forward.y).
             heading = std::atan2(-cameraFront.x, cameraFront.y);
         }
         return heading;
@@ -1193,8 +1194,8 @@ namespace
         const float targetRange = inVehicle ? kVehicleRange : kOnFootRange;
         const uint32_t now = GetTickCount();
 
-        // Primeiro frame, retorno após carregamento ou pausa longa: parte direto do
-        // estado real para não trazer um movimento antigo para uma nova sessão.
+        // First frame, return from loading or long pause: starts straight from the
+        // real state so as not to bring old movement into a new session.
         if (!g_miniMapMotionInitialized || now - g_lastMiniMapMotionTick > 250)
         {
             g_miniMapMotionInitialized = true;
@@ -1209,9 +1210,9 @@ namespace
         const float deltaSeconds = std::min(0.10f, static_cast<float>(now - g_lastMiniMapMotionTick) * 0.001f);
         g_lastMiniMapMotionTick = now;
 
-        // A escala usa uma resposta um pouco mais lenta para a mudança a pé/veículo;
-        // heading é mais responsivo, porém não dá saltos quando câmera ou entidade
-        // recebe uma nova orientação.
+        // The scale uses a slightly slower response for the on-foot/vehicle change;
+        // heading is more responsive, but doesn't jump when camera or entity
+        // receives a new orientation.
         const float zoomBlend = 1.0f - std::exp(-3.0f * deltaSeconds);
         const float headingBlend = 1.0f - std::exp(-10.0f * deltaSeconds);
         g_smoothedMiniMapWorldRange += (targetRange - g_smoothedMiniMapWorldRange) * zoomBlend;
@@ -1227,7 +1228,7 @@ namespace
 
     void DrawMapTexture(ImDrawList* draw, const ImVec2& center, float radius, float mapU, float mapV, float heading, float worldRange)
     {
-        // Otimizacao: reduzido de 40x4=160 quads para 28x3=84 quads (~47% menos draw calls).
+        // Optimization: reduced from 40x4=160 quads to 28x3=84 quads (~47% fewer draw calls).
         constexpr int kSegments = 28;
         constexpr int kRings = 3;
         const float sinHeading = std::sin(heading);
@@ -1235,7 +1236,7 @@ namespace
         const float worldToUv = worldRange / kWorldSize;
         const ImTextureID texture = reinterpret_cast<ImTextureID>(g_mapTexture->raster);
 
-        // Precomputa seno/cosseno de cada angulo uma unica vez.
+        // Precomputes the sine/cosine of each angle only once.
         float cosSeg[kSegments + 1];
         float sinSeg[kSegments + 1];
         constexpr float kAngleStep = (2.0f * kPi) / static_cast<float>(kSegments);
@@ -1375,13 +1376,13 @@ namespace
 
         const size_t lastSegment = g_roadRoute.size() - 2;
         const size_t firstSegment = std::min(g_routeProgressSegment, lastSegment);
-        // Otimizacao: reduzido de 160 para 80 segmentos visiveis no minimapa.
+        // Optimization: reduced from 160 to 80 visible segments on the minimap.
         const size_t finalSegment = std::min(lastSegment, firstSegment + 80);
         bool drewAnySegment = false;
         for (size_t index = firstSegment; index <= finalSegment; ++index)
         {
-            // A rota nunca é ligada diretamente à posição livre do jogador.
-            // O trecho só começa no nó viário remanescente, igual ao mapa grande.
+            // The route is never connected directly to the player's free position.
+            // The segment only starts at the remaining road node, same as the large map.
             const WorldPoint& startPoint = g_roadRoute[index];
             const WorldPoint& endPoint = g_roadRoute[index + 1];
             ImVec2 segmentStart = worldToRadar(startPoint.x, startPoint.y);
@@ -1420,19 +1421,19 @@ namespace
 
         const float targetX = g_destinationUv.x * kWorldSize - kWorldHalf;
         const float targetY = kWorldHalf - g_destinationUv.y * kWorldSize;
-        // O destino tem o mesmo marcador amarelo do mapa grande, inclusive quando
-        // estiver fora do círculo: nesse caso ele fica corretamente preso à borda.
+        // The destination has the same yellow marker as the large map, including when
+        // outside the circle: in that case it's correctly pinned to the edge.
         const ImVec2 destination = worldToRadarEdge(targetX, targetY);
         DrawDestinationMarker(draw, destination, 20.0f);
 
         MaybeRecalculateRoadRoute(playerX, playerY);
-        // Atualiza o progresso em todo frame do minimapa. Antes ele só era atualizado
-        // ao abrir o mapa grande, por isso trechos já percorridos ficavam visíveis.
+        // Updates the progress every minimap frame. Before, it was only updated
+        // when opening the large map, so already-traveled segments remained visible.
         if (g_roadRoute.size() >= 2)
             GetMiniMapGuidanceTarget(playerX, playerY, targetX, targetY);
         const bool drewRoadRoute = DrawRoadRouteOnMiniMap(draw, center, radius, playerX, playerY, heading, worldRange);
-        // Antes de o A* terminar não há linha alternativa: evita apresentar uma
-        // direção reta que não corresponde à malha de ruas.
+        // Before A* finishes there's no alternative line: avoids presenting a
+        // straight direction that doesn't match the street mesh.
         if (!drewRoadRoute) return;
 
     }
@@ -1460,8 +1461,8 @@ namespace
 
     float GetLargeMapLayerSize(const ImVec2& display)
     {
-        // Mantém a cartografia 1:1. A área base é grande o suficiente para o
-        // deslocamento horizontal em telas largas, mas não deforma o mapa.
+        // Keeps the cartography 1:1. The base area is large enough for
+        // horizontal offset on wide screens, but doesn't deform the map.
         return std::max(display.x, display.y) * 0.75f * g_largeMapZoom;
     }
 
@@ -1474,9 +1475,9 @@ namespace
 
     void ClampLargeMapCenter(float halfSpanX, float halfSpanY)
     {
-        // Quando o mapa estiver menor que a tela, não o força de volta ao centro.
-        // Isso preserva o deslocamento livre pedido pelo usuário e deixa o fundo
-        // transparente aparecer naturalmente nas bordas.
+        // When the map is smaller than the screen, don't force it back to center.
+        // This preserves the free offset requested by the user and lets the
+        // transparent background appear naturally at the edges.
         const float extra = 0.18f;
         const float minX = halfSpanX >= 0.5f ? -extra : halfSpanX;
         const float maxX = halfSpanX >= 0.5f ? 1.0f + extra : 1.0f - halfSpanX;
@@ -1528,9 +1529,9 @@ namespace
         GetLargeMapSpans(display, halfSpanX, halfSpanY);
         ClampLargeMapCenter(halfSpanX, halfSpanY);
 
-        // O mapa inteiro permanece em uma única camada 1:1. O ponto central em UV
-        // determina a posição da imagem na tela, em vez de recortar uma janela UV
-        // dentro de um quadrado fixo.
+        // The entire map remains in a single 1:1 layer. The central point in UV
+        // determines the image's position on the screen, instead of cropping a UV window
+        // inside a fixed square.
         const ImVec2 mapStart(display.x * 0.5f - g_largeMapCenterUv.x * mapSize,
                               display.y * 0.5f - g_largeMapCenterUv.y * mapSize);
         const ImVec2 mapEnd(mapStart.x + mapSize, mapStart.y + mapSize);
@@ -1580,17 +1581,17 @@ namespace
 
                 if (g_destinationActive && !MaybeClearArrivedDestination(position.x, position.y))
                 {
-                    // Usa as mesmas decisões de chegada e desvio do minimapa
-                    // antes de desenhar qualquer segmento no mapa grande.
+                    // Uses the same arrival and deviation decisions as the minimap
+                    // before drawing any segment on the large map.
                     MaybeRecalculateRoadRoute(position.x, position.y);
                     const ImVec2 destination = mapToScreen(g_destinationUv.x, g_destinationUv.y);
-                    // Só é desenhada a polilinha confirmada da malha de ruas.
-                    // Enquanto o A* está em execução não se exibe linha reta.
+                    // Only the confirmed polyline of the road mesh is drawn.
+                    // While A* is running, no straight line is shown.
                     if (!g_routeCalculating && g_roadRoute.size() >= 2)
                     {
-                        // Atualiza a mesma progressão usada no minimapa mesmo quando
-                        // o mapa grande estiver aberto. O retorno em si não é usado
-                        // aqui; ele apenas descarta os segmentos já percorridos.
+                        // Updates the same progression used by the minimap even when
+                        // the large map is open. The return itself isn't used
+                        // here; it just discards already-traveled segments.
                         const float targetX = g_destinationUv.x * kWorldSize - kWorldHalf;
                         const float targetY = kWorldHalf - g_destinationUv.y * kWorldSize;
                         GetMiniMapGuidanceTarget(position.x, position.y, targetX, targetY);
@@ -1599,8 +1600,8 @@ namespace
                         routePoints.clear();
                         const size_t routeStart = std::min(g_routeProgressSegment, g_roadRoute.size() - 1);
                         routePoints.reserve(g_roadRoute.size() - routeStart);
-                        // Não inserir `center` aqui: ele representa a posição livre
-                        // do jogador e criava a diagonal reta até a rota gravada.
+                        // Don't insert `center` here: it represents the free
+                        // position of the player and created the straight diagonal to the recorded route.
                         for (size_t index = routeStart; index < g_roadRoute.size(); ++index)
                         {
                             const WorldPoint& point = g_roadRoute[index];
@@ -1625,9 +1626,9 @@ namespace
                 if (visible(center))
                 {
                     const float size = 11.0f * scale;
-                    // O mapa grande é norte para cima e sua coordenada vertical é
-                    // invertida em relação ao mundo GTA. Espelhar o heading no eixo
-                    // horizontal mantém a seta igual à orientação percebida no minimapa.
+                    // The large map is north-up and its vertical coordinate is
+                    // inverted relative to the GTA world. Mirroring the heading on the
+                    // horizontal axis keeps the arrow the same as the orientation perceived on the minimap.
                     const float angle = -subject->GetHeading() - kPi * 0.5f;
                     const ImVec2 forward(std::cos(angle) * size, std::sin(angle) * size);
                     const ImVec2 side(-std::sin(angle) * size * 0.64f, std::cos(angle) * size * 0.64f);
@@ -1644,17 +1645,17 @@ namespace
             }
         }
 
-        // Legenda em estilo FiveM: nomes apenas dos pontos permanentes cadastrados
-        // no cliente. Os blips dinâmicos do servidor não possuem texto no protocolo
-        // atual, portanto continuam como ícones sem inventar nomes incorretos.
+        // FiveM-style legend: names only of permanent points registered
+        // on the client. Server dynamic blips don't have text in the current
+        // protocol, so they continue as icons without inventing wrong names.
         DrawLargeMapLegend(draw, display, scale);
 
-        // Botão maior e destacado, deslocado para a direita para não encostar na
-        // borda da tela. Não possui janela: é desenhado diretamente sobre o mapa.
+        // Larger, highlighted button, shifted to the right so it doesn't touch the
+        // screen edge. It has no window: it's drawn directly over the map.
         const ImVec2 closeStart(58.0f * scale, display.y - 88.0f * scale);
         const ImVec2 closeEnd(closeStart.x + 158.0f * scale, closeStart.y + 56.0f * scale);
         draw->AddRectFilled(closeStart, closeEnd, IM_COL32(16, 18, 24, 222), 12.0f * scale);
-        const char* closeLabel = "Fechar";
+        const char* closeLabel = "Close";
         const ImVec2 closeTextSize = ImGui::GetFont()->CalcTextSizeA(21.0f * scale, 2000.0f * scale, 0.0f, closeLabel);
         const ImVec2 closeText(closeStart.x + (closeEnd.x - closeStart.x - closeTextSize.x) * 0.5f,
                                closeStart.y + (closeEnd.y - closeStart.y - closeTextSize.y) * 0.5f - 1.0f * scale);
@@ -1695,9 +1696,9 @@ namespace NexionMiniMap
 
     bool ShouldReplaceNativeRadar()
     {
-        // O hook só consulta esta função depois do spawn, quando o HUD manual está
-        // ativo. Não manter o radar nativo como contingência evita que ele volte a
-        // aparecer enquanto o asset do minimapa é carregado no frame da interface.
+        // The hook only queries this function after spawning, when the manual HUD is
+        // active. Not keeping the native radar as a contingency prevents it from
+        // reappearing while the minimap asset is loaded on the interface frame.
         return true;
     }
 
@@ -1705,7 +1706,7 @@ namespace NexionMiniMap
     {
         SetLargeMapOpenState(true);
         ResetLargeMapTouches();
-        // Sempre abre no centro geométrico da cartografia com o zoom inicial leve.
+        // Always opens at the cartography's geometric center with the light initial zoom.
         g_largeMapZoom = 0.45f;
         g_largeMapCenterUv = ImVec2(0.5f, 0.5f);
     }
@@ -1720,10 +1721,10 @@ namespace NexionMiniMap
         g_lastDisplaySize = displaySize;
         if (!draw || !pGame) return;
 
-        // A logo Android do HUD so aparece depois que o jogador spawnou (o Java
-        // a cria oculta). O radar so desenha com o jogador ativo, entao este e
-        // o momento certo de libera-la — uma unica vez, sem chamar o Java a
-        // cada frame.
+        // The Android HUD logo only appears after the player has spawned (Java
+        // creates it hidden). The radar only draws with the player active, so this is
+        // the right moment to release it — once, without calling Java on
+        // every frame.
         static bool s_hudLogoShown = false;
         if (!s_hudLogoShown)
         {
@@ -1767,11 +1768,11 @@ namespace NexionMiniMap
         DrawDestinationOnMiniMap(draw, center, radius, position.x, position.y, heading, worldRange);
 
         const float arrow = 11.0f * scale;
-        // A cartografia gira pelo heading do radar (câmera quando parado e
-        // entidade quando em movimento). A seta usa o heading real da entidade
-        // dentro dessa mesma transformação: andando ela continua apontando para
-        // cima; parado, ela gira junto com a cartografia em vez de ficar presa à
-        // tela enquanto a câmera movimenta o mapa.
+        // The cartography rotates by the radar heading (camera when stationary and
+        // entity when moving). The arrow uses the entity's real heading
+        // within that same transformation: walking it keeps pointing
+        // up; stationary, it rotates with the cartography instead of staying stuck to the
+        // screen while the camera moves the map.
         const float arrowRotation = heading - subject->GetHeading();
         const float arrowSin = std::sin(arrowRotation);
         const float arrowCos = std::cos(arrowRotation);
@@ -1786,7 +1787,7 @@ namespace NexionMiniMap
         draw->AddTriangleFilled(arrowTop, arrowLeft, arrowRight, IM_COL32(245, 247, 250, 255));
         draw->AddTriangle(arrowTop, arrowLeft, arrowRight, IM_COL32(17, 20, 25, 255), 1.8f * scale);
 
-        // Borda simples, sem área preenchida atrás da cartografia.
+        // Simple border, no filled area behind the cartography.
         draw->AddCircle(center, radius + 2.0f * scale, IM_COL32(245, 247, 250, 238), 64, 1.8f * scale);
 
         const char* north = "N";
@@ -1806,15 +1807,15 @@ namespace NexionMiniMap
         const float v = (touch.y - mapStart.y) / mapSize;
         if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f) return false;
 
-        // Um segundo toque simples cancela o destino, como solicitado.
+        // A second simple tap cancels the destination, as requested.
         if (g_destinationActive)
         {
             ClearActiveDestination();
             return true;
         }
 
-        // Ainda não há grafo carregado: não cria marcador provisório nem uma
-        // linha reta. O próximo toque, após a carga terminar, será validado.
+        // The graph isn't loaded yet: doesn't create a provisional marker or a
+        // straight line. The next tap, after loading finishes, will be validated.
         if (!g_roadGraph) return false;
 
         const float requestedX = u * kWorldSize - kWorldHalf;
@@ -1826,12 +1827,12 @@ namespace NexionMiniMap
         const float maximumDistanceSquared = kMaxDestinationRoadDistance * kMaxDestinationRoadDistance;
         if (!nearestRoad || nearestDistanceSquared > maximumDistanceSquared)
         {
-            FLog("NexionMiniMap: destino ignorado, fora da malha de ruas");
+            FLog("NexionMiniMap: destination ignored, outside the street mesh");
             return false;
         }
 
-        // O marcador e o waypoint são encaixados no próprio nó viário. A ponta da
-        // rota, portanto, nunca permanece em água ou distante da rua encontrada.
+        // The marker and the waypoint are snapped to the road node itself. The route's
+        // tip therefore never remains in water or far from the found street.
         const float worldX = nearestRoad->x;
         const float worldY = nearestRoad->y;
         g_destinationActive = true;
@@ -1863,11 +1864,11 @@ namespace NexionMiniMap
             const float dy = touch.y - center.y;
             const bool insideMiniMap = dx * dx + dy * dy <= (radius + 10.0f * scale) * (radius + 10.0f * scale);
 
-            // O GTA mantém o botão invisível do radar antigo em uma área
-            // retangular maior que o círculo desenhado. Sem esta guarda, tocar
-            // em um dos cantos vazios abre o mapa original. Todo o retângulo do
-            // radar Nexion é consumido; somente o círculo central abre o mapa
-            // grande Nexion, enquanto os cantos não executam ação alguma.
+            // GTA keeps the old radar's invisible button in a rectangular area
+            // larger than the drawn circle. Without this guard, touching
+            // one of the empty corners opens the original map. The entire Nexion
+            // radar rectangle is consumed; only the central circle opens the Nexion
+            // large map, while the corners perform no action.
             const float guardPadding = 34.0f * scale;
             const ImVec2 guardMin(std::max(0.0f, margin - guardPadding),
                                   std::max(0.0f, margin - guardPadding));
@@ -1888,8 +1889,8 @@ namespace NexionMiniMap
                     g_largeMapTouchStart[pointer] = touch;
                     g_largeMapTouchMoved[pointer] = false;
                     g_ignoreMapOpenTouchRelease = true;
-                    // A abertura usa o centro geométrico da cartografia no centro
-                    // visual da tela. Depois disso, o arrasto e o zoom permanecem livres.
+                    // Opening uses the cartography's geometric center in the visual
+                    // center of the screen. After that, drag and zoom remain free.
                     g_largeMapZoom = 0.45f;
                     g_largeMapCenterUv = ImVec2(0.5f, 0.5f);
                 }
@@ -2028,8 +2029,8 @@ namespace NexionMiniMap
         g_largeMapPinchDistance = 0.0f;
         if (type == 2)
         {
-            // O arrasto começa em qualquer ponto da tela: a transparência visual não
-            // limita mais a área de interação a um quadrado invisível.
+            // Dragging starts from any point on the screen: visual transparency no longer
+            // limits the interaction area to an invisible square.
             g_largeMapDragging = true;
             g_largeMapLastTouch = touch;
             return true;

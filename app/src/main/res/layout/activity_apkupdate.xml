@@ -59,7 +59,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:text="Baixando nova versão do launcher…"
+        android:text="Downloading the new version of the launcher.…"
         android:textColor="@color/white"
         android:textStyle="italic"
         app:layout_constraintBottom_toTopOf="@+id/progress_bar"

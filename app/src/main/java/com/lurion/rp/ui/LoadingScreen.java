@@ -41,9 +41,9 @@ public class LoadingScreen {
     private int currentTrackIndex = 0;
 
     // Loading status steps
-    public static final String STATUS_RESOURCES = "Carregando Recursos...";
-    public static final String STATUS_CONNECTING = "Conectando ao Servidor...";
-    public static final String STATUS_AUTHENTICATING = "Autenticando...";
+    public static final String STATUS_RESOURCES = "Loading Resources...";
+    public static final String STATUS_CONNECTING = "Connecting to Server...";
+    public static final String STATUS_AUTHENTICATING = "Authenticating...";
 
     // Minimum display times (milliseconds)
     private static final long MIN_RESOURCES_TIME = 3000;   // 3 seconds
@@ -137,7 +137,7 @@ public class LoadingScreen {
     }
 
     /**
-     * Starts the loading sequence. Shows "Carregando Recursos..." immediately.
+     * Starts the loading sequence. Shows "Loading Resources..." immediately.
      * The sequence progresses automatically with minimum display times.
      */
     public void startLoadingSequence() {
@@ -150,14 +150,14 @@ public class LoadingScreen {
 
         updateStatusUI(STATUS_RESOURCES);
 
-        // Auto-progress: after MIN_RESOURCES_TIME, move to "Conectando ao Servidor..."
+        // Auto-progress: after MIN_RESOURCES_TIME, move to "Connecting to Server..."
         handler.postDelayed(() -> {
             if (loadingState == 0) {
                 loadingState = 1;
                 stateStartTime = System.currentTimeMillis();
                 updateStatusUI(STATUS_CONNECTING);
 
-                // Auto-progress: after MIN_CONNECTING_TIME, move to "Autenticando..."
+                // Auto-progress: after MIN_CONNECTING_TIME, move to "Authenticating..."
                 handler.postDelayed(() -> {
                     if (loadingState == 1) {
                         loadingState = 2;
@@ -177,7 +177,7 @@ public class LoadingScreen {
     public void onGameReady() {
         gameReady = true;
 
-        // If we're still showing "Carregando Recursos..." and minimum time passed
+        // If we're still showing "Loading Resources..." and minimum time passed
         if (loadingState == 0) {
             long elapsed = System.currentTimeMillis() - stateStartTime;
             if (elapsed >= MIN_RESOURCES_TIME) {
@@ -197,13 +197,13 @@ public class LoadingScreen {
 
     /**
      * Called by C++ when network connection is being established.
-     * If minimum time has passed, advances to "Autenticando...".
+     * If minimum time has passed, advances to "Authenticating...".
      * Otherwise, stores the pending transition.
      */
     public void onNetworkReady() {
         networkReady = true;
 
-        // If we're showing "Conectando ao Servidor..." and minimum time has passed
+        // If we're showing "Connecting to Server..." and minimum time has passed
         if (loadingState == 1) {
             long elapsed = System.currentTimeMillis() - stateStartTime;
             if (elapsed >= MIN_CONNECTING_TIME) {

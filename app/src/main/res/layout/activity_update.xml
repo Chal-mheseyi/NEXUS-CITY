@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:text="Atualizando arquivos"
+        android:text="Updating files"
         android:textColor="@color/white"
         android:fontFamily="@font/montserrat_bold"
         android:textSize="16sp"
@@ -53,7 +53,7 @@
         android:fontFamily="@font/montserrat_bold"
         android:gravity="end"
         android:maxLines="1"
-        android:text="Baixando: preparando... (0%)"
+        android:text="Downloading: preparing... (0%)"
         android:textColor="#56A6FF"
         android:textSize="16sp"
         android:textStyle="italic"
@@ -76,7 +76,7 @@
         <ImageView
             android:layout_width="@dimen/_14sdp"
             android:layout_height="@dimen/_14sdp"
-            android:contentDescription="Aviso"
+            android:contentDescription="Warning"
             android:src="@drawable/update_info_icon" />
 
         <TextView
@@ -87,7 +87,7 @@
             android:layout_marginStart="8dp"
             android:fontFamily="@font/montserrat_bold"
             android:singleLine="true"
-            android:text="Evite sair do aplicativo, pois isso pode interromper o download."
+            android:text="Avoid leaving the app, as this may interrupt the download."
             android:textColor="@color/white"
             android:textSize="16sp" />
     </LinearLayout>
@@ -100,7 +100,7 @@
         android:layout_marginBottom="@dimen/_17sdp"
         android:fontFamily="@font/montserrat_bold"
         android:gravity="end"
-        android:text="0 MB de 0 MB"
+        android:text="0 MB of 0 MB"
         android:textSize="16sp"
         android:textColor="@color/white"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -207,10 +207,10 @@ void CNetGame::UninitializePools()
 
 void CNetGame::Process()
 {
-	// Enquanto a tela de "CONEXÃO PERDIDA" estiver aberta, congelamos a rede
-	// por completo: nada de receber pacotes, nada de pools, nada de reconexão
-	// automática. O servidor que reiniciou sozinho não consegue "reativar" o
-	// jogo por trás do painel — só o clique do jogador decide.
+	// While the "CONNECTION LOST" screen is open, we freeze the network
+	// completely: no receiving packets, no pools, no automatic reconnection.
+	// A server that restarted by itself can't "reactivate" the game behind
+	// the panel — only the player's click decides.
 	if (pUI && pUI->IsConnectionLost())
 	{
 		return;
@@ -334,10 +334,10 @@ void CNetGame::UpdateNetwork()
 
         }
 
-		// Se um pacote acima abriu a tela de "CONEXÃO PERDIDA", paramos de
-		// processar a fila imediatamente: pacotes restantes (ex.: aceite de
-		// conexão ou RPCs de InitGame de um servidor que voltou) não podem
-		// "reativar" o jogo por trás do painel.
+		// If a packet above opened the "CONNECTION LOST" screen, we stop
+		// processing the queue immediately: remaining packets (e.g., connection
+		// accept or InitGame RPCs from a server that came back) can't
+		// "reactivate" the game behind the panel.
 		if (pUI && pUI->IsConnectionLost())
 		{
 			m_pRakClient->DeallocatePacket(pkt);
@@ -482,7 +482,7 @@ void CNetGame::ShutdownForGameModeRestart()
 	//MicroIcon::Hide();
 	//Network::OnRaknetDisconnect();
 
-	if (pUI) pUI->chat()->addInfoMessage("O servidor está reiniciando...");
+	if (pUI) pUI->chat()->addInfoMessage("The server is restarting...");
 }
 
 int iVehiclePoolProcessFlag = 0;
@@ -503,9 +503,9 @@ void CNetGame::ProcessPools()
 // 0.3.7
 void CNetGame::ProcessLoadingScreen()
 {
-	// Esta rotina é executada continuamente enquanto a tela de carregamento está ativa.
-	// Não reposicione o ped aqui: SetPosn chama CPed::Teleport e pode limpar/clonar
-	// tarefas faciais repetidamente durante a conexão, causando SIGSEGV.
+	// This routine runs continuously while the loading screen is active.
+	// Don't reposition the ped here: SetPosn calls CPed::Teleport and can
+	// repeatedly clear/clone facial tasks during the connection, causing SIGSEGV.
 	CCamera::SetPosition(1438.0, -178.0, 90.0, 0.0, 0.0, 0.0);
 
 	CCamera::LookAtPoint(1538.0, -1358.0, 20.0, 2);
@@ -557,7 +557,7 @@ void CNetGame::Packet_AuthKey(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_ConnectAttemptFailed(Packet *pkt)
 {
-	if (pUI) pUI->chat()->addDebugMessage("O servidor não respondeu. Tentando novamente...");
+	if (pUI) pUI->chat()->addDebugMessage("The server did not respond. Trying again...");
 	if (pAudioStream) { //add new
 		pAudioStream->Stop(true);
 	}
@@ -572,7 +572,7 @@ void CNetGame::Packet_ConnectAttemptFailed(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_NoFreeIncomingConnections(Packet *pkt)
 {
-	if(pUI) pUI->chat()->addDebugMessage("Servidor sobrecarregado. Tentando novamente...");
+	if(pUI) pUI->chat()->addDebugMessage("Server is overloaded. Trying again...");
 	SpeakerList::Hide(); //addnew
 	MicroIcon::Hide();
 	Network::OnRaknetDisconnect();
@@ -584,7 +584,7 @@ void CNetGame::Packet_NoFreeIncomingConnections(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_DisconnectionNotification(Packet *pkt)
 {
-	if (pUI) pUI->chat()->addDebugMessage("O servidor encerrou a conexão.");
+	if (pUI) pUI->chat()->addDebugMessage("The server closed the connection.");
 	if (pAudioStream) {
 		pAudioStream->Stop(true);
 	}
@@ -593,8 +593,8 @@ void CNetGame::Packet_DisconnectionNotification(Packet *pkt)
 	SpeakerList::Hide();
 	MicroIcon::Hide();
 
-    // O servidor encerrou a conexão: mostra a tela de "CONEXÃO PERDIDA"
-    // para o jogador decidir quando reconectar. Nada de reset do mundo aqui.
+    // The server closed the connection: show the "CONNECTION LOST" screen
+    // so the player decides when to reconnect. No world reset here.
     SetGameState(GAMESTATE_WAIT_CONNECT);
     if (pUI) pUI->ShowConnectionLost();
 }
@@ -652,17 +652,17 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *pkt)
 // 0.3.7
 void CNetGame::Packet_FailedInitializeEncription(Packet *pkt)
 {
-    if (pUI) pUI->chat()->addDebugMessage("Não foi possível inicializar a criptografia.");
+    if (pUI) pUI->chat()->addDebugMessage("Could not initialize encryption.");
 }
 // 0.3.7
 void CNetGame::Packet_ConnectionBanned(Packet *pkt)
 {
-    if (pUI) pUI->chat()->addDebugMessage("Você foi banido deste servidor.");
+    if (pUI) pUI->chat()->addDebugMessage("You have been banned from this server.");
 }
 // 0.3.7
 void CNetGame::Packet_InvalidPassword(Packet *pkt)
 {
-    if (pUI) pUI->chat()->addDebugMessage("Senha incorreta para conectar ao servidor.");
+    if (pUI) pUI->chat()->addDebugMessage("Incorrect password to connect to the server.");
     m_pRakClient->Disconnect(0);
 }
 // 0.3.7
@@ -672,11 +672,11 @@ void CNetGame::Packet_ConnectionLost(Packet *pkt)
         m_pRakClient->Disconnect(0);
     }
 
-    if (pUI) pUI->chat()->addDebugMessage("Conexão com o servidor perdida.");
+    if (pUI) pUI->chat()->addDebugMessage("Connection to the server lost.");
 
-	// NÃO chamamos ShutdownForGameModeRestart aqui: ele mata o ped e dispara o
-	// fade de morte do GTA (a tela escurece lentamente e depois "volta"). Como o
-	// botão da tela leva ao launcher, o jogo deve apenas congelar na última cena.
+	// We do NOT call ShutdownForGameModeRestart here: it kills the ped and triggers
+	// GTA's death fade (the screen darkens slowly and then "comes back"). Since the
+	// button on the screen leads to the launcher, the game should just freeze on the last scene.
 	SetGameState(GAMESTATE_WAIT_CONNECT);
 	if (pUI) pUI->ShowConnectionLost();
 
