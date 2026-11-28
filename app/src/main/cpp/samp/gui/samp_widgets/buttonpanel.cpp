@@ -100,8 +100,9 @@ namespace
 
                 case NexionControlIcon::Text:
                 {
-                    const ImVec2 textSize = renderer->calculateTextSize(m_caption, UISettings::fontSize() * 0.62f);
-                    renderer->drawText(center - textSize * 0.50f, iconColor, m_caption, false, UISettings::fontSize() * 0.62f);
+                    const float captionSize = unit * 0.50f;
+                    const ImVec2 textSize = renderer->calculateTextSize(m_caption, captionSize);
+                    renderer->drawText(center - textSize * 0.50f, iconColor, m_caption, false, captionSize);
                     break;
                 }
             }
@@ -162,6 +163,22 @@ void ButtonPanel::performLayout()
             arcPoint.x - panelOrigin.x - child->width() * 0.5f,
             arcPoint.y - panelOrigin.y - child->height() * 0.5f));
     }
+
+    // Interaction buttons (Y, N, H): stacked on the right edge of the screen.
+    const float interactEdge = 84.0f * scale;
+    const float interactGap = 18.0f * scale;
+    const float interactX = io.DisplaySize.x - interactEdge - 40.0f * scale;
+    const float interactTop = io.DisplaySize.y * 0.28f;
+    for (size_t i = 3; i < children().size(); ++i)
+    {
+        Widget* child = children()[i];
+        child->performLayout();
+        child->setFixedSize(ImVec2(interactEdge, interactEdge));
+        const float row = static_cast<float>(i - 3);
+        child->setPosition(ImVec2(
+            interactX - panelOrigin.x,
+            interactTop + row * (interactEdge + interactGap) - panelOrigin.y));
+    }
 }
 
 ButtonPanel::ButtonPanel()
@@ -198,4 +215,18 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bSettings);
     this->addChild(m_bRadio);
     this->addChild(m_bChat);
+
+    // Interaction buttons for the server: Y = yes, N = no, H = extra action.
+    // The client sends these as KEY_YES / KEY_NO / KEY_CTRL_BACK.
+    auto* yesButton = new HudControlButton(NexionControlIcon::Text, "Y");
+    auto* noButton = new HudControlButton(NexionControlIcon::Text, "N");
+    auto* actionButton = new HudControlButton(NexionControlIcon::Text, "H");
+
+    yesButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true; });
+    noButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true; });
+    actionButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true; });
+
+    this->addChild(yesButton);
+    this->addChild(noButton);
+    this->addChild(actionButton);
 }
