@@ -935,6 +935,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void startGame() {
+        com.nexion.launcher.util.FontInstaller.install(this);
         try {
             Class<?> SAMPClass = Class.forName("com.nexion.online.SAMP");
             Intent gameIntent = new Intent(this, SAMPClass);
