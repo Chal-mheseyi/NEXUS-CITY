@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_5sdp"
             android:layout_marginTop="@dimen/_100sdp"
-            android:fontFamily="@font/montserrat_medium"
+            android:fontFamily="@font/muller_medium"
             android:paddingBottom="@dimen/_4sdp"
             android:text="News"
             android:textColor="@color/white"
