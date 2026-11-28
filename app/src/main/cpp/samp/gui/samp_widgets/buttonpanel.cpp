@@ -167,8 +167,8 @@ void ButtonPanel::performLayout()
     // Interaction buttons (Y, N, H): stacked on the right edge of the screen.
     const float interactEdge = 84.0f * scale;
     const float interactGap = 18.0f * scale;
-    const float interactX = io.DisplaySize.x - interactEdge - 40.0f * scale;
-    const float interactTop = io.DisplaySize.y * 0.28f;
+    const float interactX = 24.0f * scale;
+    const float interactTop = io.DisplaySize.y * 0.34f;
     for (size_t i = 3; i < children().size(); ++i)
     {
         Widget* child = children()[i];
