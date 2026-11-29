@@ -167,8 +167,8 @@ void ButtonPanel::performLayout()
     // Interaction buttons (Y, N, H): stacked on the right edge of the screen.
     const float interactEdge = 84.0f * scale;
     const float interactGap = 18.0f * scale;
-    const float interactX = 24.0f * scale;
-    const float interactTop = io.DisplaySize.y * 0.34f;
+    const float interactX = io.DisplaySize.x - 160.0f * scale - 3.0f * interactEdge - 2.0f * interactGap;
+    const float interactTop = io.DisplaySize.y * 0.60f;
     for (size_t i = 3; i < children().size(); ++i)
     {
         Widget* child = children()[i];
@@ -176,8 +176,8 @@ void ButtonPanel::performLayout()
         child->setFixedSize(ImVec2(interactEdge, interactEdge));
         const float row = static_cast<float>(i - 3);
         child->setPosition(ImVec2(
-            interactX - panelOrigin.x,
-            interactTop + row * (interactEdge + interactGap) - panelOrigin.y));
+            interactX + row * (interactEdge + interactGap) - panelOrigin.x,
+            interactTop - panelOrigin.y));
     }
 }
 
