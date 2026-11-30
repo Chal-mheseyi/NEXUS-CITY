@@ -14,6 +14,7 @@
 #include <cstring>
 
 extern UI* pUI;
+extern CNetGame* pNetGame;
 
 bool bNeedEnterVehicle = false;
 
