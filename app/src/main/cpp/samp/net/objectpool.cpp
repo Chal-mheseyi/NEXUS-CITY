@@ -31,7 +31,7 @@ bool CObjectPool::New(OBJECTID ObjectID, int iModel, CVector vecPos, CVector vec
 	}
 
 	m_pObjects[ObjectID] = pGame->NewObject(iModel, vecPos, vecRot, fDrawDistance);
-	if (!m_pObjects[ObjectID]) return false;
+	if (!m_pObjects[ObjectID]) { static bool logged[30000]; if (iModel >= 0 && iModel < 30000 && !logged[iModel]) { logged[iModel] = true; FLog("Object create FAILED: id=%d model=%d", ObjectID, iModel); } return false; }
 
 	m_iObjectCount++;
 	m_bObjectSlotState[ObjectID] = true;
