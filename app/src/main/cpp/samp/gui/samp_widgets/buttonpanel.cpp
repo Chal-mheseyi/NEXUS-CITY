@@ -8,10 +8,67 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <mutex>
+#include <string>
+#include <chrono>
+#include <cstring>
 
 extern UI* pUI;
 
 bool bNeedEnterVehicle = false;
+
+// ---- Context button: the server sends a hint through game text: ~INT~<action>|<label>
+//   action = Y / N / H (key press) or a chat command such as /en
+//   "~INT~OFF" hides the button.
+namespace
+{
+    std::mutex g_hintMutex;
+    std::string g_hintAction;
+    std::string g_hintLabel;
+    std::chrono::steady_clock::time_point g_hintUntil;
+}
+
+void NexionSetContextHint(const char* hint, int durationMs)
+{
+    std::lock_guard<std::mutex> lock(g_hintMutex);
+    if (!hint || !*hint || std::strcmp(hint, "OFF") == 0)
+    {
+        g_hintAction.clear();
+        g_hintLabel.clear();
+        g_hintUntil = std::chrono::steady_clock::time_point();
+        return;
+    }
+
+    const char* sep = std::strchr(hint, '|');
+    if (!sep) return;
+
+    g_hintAction.assign(hint, static_cast<size_t>(sep - hint));
+    g_hintLabel.assign(sep + 1);
+    if (g_hintLabel.size() > 24) g_hintLabel = g_hintLabel.substr(0, 22) + "..";
+    if (durationMs < 400) durationMs = 400;
+    g_hintUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(durationMs);
+}
+
+static bool NexionGetContextHint(std::string& action, std::string& label)
+{
+    std::lock_guard<std::mutex> lock(g_hintMutex);
+    if (g_hintAction.empty() || std::chrono::steady_clock::now() > g_hintUntil) return false;
+    action = g_hintAction;
+    label = g_hintLabel;
+    return true;
+}
+
+static void NexionRunContextAction(const std::string& action)
+{
+    if (action.empty()) return;
+    if (action[0] == '/')
+    {
+        if (pNetGame) pNetGame->SendChatCommand(action.c_str());
+    }
+    else if (action == "Y") LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true;
+    else if (action == "N") LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
+    else if (action == "H") LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true;
+}
 // Mantido para compatibilidade com o desenho de CButton legado.
 bool OpenButton = false;
 
@@ -118,6 +175,42 @@ namespace
         std::string m_caption;
         std::function<void()> m_callback;
     };
+
+    // Pill-shaped button that only shows while the server sends an interaction hint.
+    class ContextButton : public Widget
+    {
+    public:
+        virtual void performLayout() override
+        {
+            this->setFixedSize(ImVec2(UISettings::fontSize() * 8.0f, UISettings::fontSize() * 2.6f));
+        }
+
+        virtual void draw(ImGuiRenderer* renderer) override
+        {
+            std::string action, label;
+            if (!NexionGetContextHint(action, label)) return;
+
+            const ImVec2 pos = absolutePosition();
+            const ImVec2 end = pos + size();
+            const ImColor background = focused()
+                    ? ImColor(0.16f, 0.62f, 1.0f, 1.0f)
+                    : ImColor(0.10f, 0.50f, 0.92f, 0.94f);
+            const ImColor textColor = ImColor(1.0f, 1.0f, 1.0f, 1.0f);
+
+            renderer->drawRoundedRect(pos, end, background, height() * 0.5f, true);
+
+            const float fontSize = height() * 0.36f;
+            const ImVec2 textSize = renderer->calculateTextSize(label, fontSize);
+            renderer->drawText(pos + (size() - textSize) * 0.50f, textColor, label, false, fontSize);
+        }
+
+        virtual void touchPopEvent() override
+        {
+            std::string action, label;
+            if (!NexionGetContextHint(action, label)) return;
+            NexionRunContextAction(action);
+        }
+    };
 }
 
 void ButtonPanel::performLayout()
@@ -164,20 +257,29 @@ void ButtonPanel::performLayout()
             arcPoint.y - panelOrigin.y - child->height() * 0.5f));
     }
 
-    // Interaction buttons (Y, N, H): stacked on the right edge of the screen.
-    const float interactEdge = 84.0f * scale;
-    const float interactGap = 18.0f * scale;
-    const float interactX = io.DisplaySize.x - 160.0f * scale - 3.0f * interactEdge - 2.0f * interactGap;
-    const float interactTop = io.DisplaySize.y * 0.60f;
+    // Row under the HUD, right side: [context pill] [N menu button]
+    const float menuEdge = 84.0f * scale;
+    const float pillW = 250.0f * scale;
+    const float pillH = 78.0f * scale;
+    const float rowGap = 18.0f * scale;
+    const float rowRight = io.DisplaySize.x - 160.0f * scale;
+    const float rowTop = io.DisplaySize.y * 0.60f;
     for (size_t i = 3; i < children().size(); ++i)
     {
         Widget* child = children()[i];
         child->performLayout();
-        child->setFixedSize(ImVec2(interactEdge, interactEdge));
-        const float row = static_cast<float>(i - 3);
-        child->setPosition(ImVec2(
-            interactX + row * (interactEdge + interactGap) - panelOrigin.x,
-            interactTop - panelOrigin.y));
+        if (i == 3)
+        {
+            child->setFixedSize(ImVec2(pillW, pillH));
+            child->setPosition(ImVec2(
+                rowRight - menuEdge - rowGap - pillW - panelOrigin.x,
+                rowTop + (menuEdge - pillH) * 0.5f - panelOrigin.y));
+        }
+        else
+        {
+            child->setFixedSize(ImVec2(menuEdge, menuEdge));
+            child->setPosition(ImVec2(rowRight - menuEdge - panelOrigin.x, rowTop - panelOrigin.y));
+        }
     }
 }
 
@@ -216,17 +318,11 @@ ButtonPanel::ButtonPanel()
     this->addChild(m_bRadio);
     this->addChild(m_bChat);
 
-    // Interaction buttons for the server: Y = yes, N = no, H = extra action.
-    // The client sends these as KEY_YES / KEY_NO / KEY_CTRL_BACK.
-    auto* yesButton = new HudControlButton(NexionControlIcon::Text, "Y");
-    auto* noButton = new HudControlButton(NexionControlIcon::Text, "N");
-    auto* actionButton = new HudControlButton(NexionControlIcon::Text, "H");
+    // Child 3: context button (appears near things you can interact with).
+    // Child 4: small N button that opens the server menu (radial menu).
+    this->addChild(new ContextButton());
 
-    yesButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true; });
-    noButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true; });
-    actionButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true; });
-
-    this->addChild(yesButton);
-    this->addChild(noButton);
-    this->addChild(actionButton);
+    auto* menuButton = new HudControlButton(NexionControlIcon::Text, "N");
+    menuButton->setCallback([]() { LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true; });
+    this->addChild(menuButton);
 }

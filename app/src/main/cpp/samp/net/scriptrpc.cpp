@@ -1408,6 +1408,7 @@ void ScrSetPlayerColor(RPCParameters* rpcParams)
 	}
 }
 // 0.3.7
+void NexionSetContextHint(const char* hint, int durationMs);
 void ScrShowGameText(RPCParameters* rpcParams)
 {
 	unsigned char* Data = reinterpret_cast<unsigned char*>(rpcParams->input);
@@ -1428,6 +1429,7 @@ void ScrShowGameText(RPCParameters* rpcParams)
 
 	bsData.Read(szMsg, iLen);
 	szMsg[iLen] = '\0';
+	if (strncmp(szMsg, "~INT~", 5) == 0) { NexionSetContextHint(szMsg + 5, iTime); return; }
 	pGame->DisplayGameText(szMsg, iTime, iSize);
 }
 // 0.3.7
