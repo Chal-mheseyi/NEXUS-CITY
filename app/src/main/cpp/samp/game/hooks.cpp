@@ -882,7 +882,6 @@ uint32_t CHudColours__GetIntColour(uintptr* thiz, uint8 colour_id)
 void (*AND_TouchEvent)(int type, int num, int posX, int posY);
 void AND_TouchEvent_hook(int type, int num, int posX, int posY)
 {
-    FLog("Touch event: type=%d, num=%d, pos=(%d, %d)", type, num, posX, posY);
 
     if (pGame->IsGamePaused())
         return AND_TouchEvent(type, num, posX, posY);

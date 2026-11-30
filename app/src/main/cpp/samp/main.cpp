@@ -1,3 +1,4 @@
+#include "logfilter.h"
 ﻿#include <jni.h>
 #include <pthread.h>
 #include <atomic>
@@ -491,7 +492,7 @@ void FLog(const char* fmt, ...)
     {
         sprintf(buffer, "%s/samp_log.txt", pszStorage);
         //LOGI("buffer: %s", buffer);
-        flLog = fopen(buffer, "a");
+        flLog = fopen(buffer, "w");
     }
 
     memset(buffer, 0, sizeof(buffer));
@@ -501,6 +502,7 @@ void FLog(const char* fmt, ...)
     vsnprintf(buffer, sizeof(buffer), fmt, arg);
     va_end(arg);
 
+    if (FLogIsNoisy(buffer)) return;
     LOGI("%s", buffer);
     firebase::crashlytics::Log(buffer);
 
