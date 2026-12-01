@@ -134,6 +134,7 @@ namespace NexionControls
         uint32_t g_moveDownAt = 0;
         uint32_t g_sprintDownAt = 0;
         uint32_t g_jumpPulseUntil = 0;
+        uint32_t g_secondaryPulseUntil = 0;
         bool g_moveTapCandidate = false;
         bool g_lastInVehicle = false;
         bool g_hasVehicleState = false;
@@ -859,7 +860,7 @@ namespace NexionControls
         // fire key in the on-foot sync, and without it the punch doesn't replicate or deal damage.
         LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = ActionHeld(static_cast<int>(Action::Fire)) ||
                                                     ActionHeld(static_cast<int>(Action::SecondaryAttack));
-        LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = ActionHeld(static_cast<int>(Action::SecondaryAttack));
+        LocalPlayerKeys.bKeys[ePadKeys::KEY_SECONDARY_ATTACK] = ActionHeld(static_cast<int>(Action::SecondaryAttack)) || GetTickCount() < g_secondaryPulseUntil;
         LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = ActionHeld(static_cast<int>(Action::Handbrake));
         LocalPlayerKeys.bKeys[ePadKeys::KEY_SPRINT] = ActionHeld(static_cast<int>(Action::Sprint));
         LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = inVehicle

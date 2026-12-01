@@ -15,6 +15,7 @@
 
 extern UI* pUI;
 extern CNetGame* pNetGame;
+void NexionPressEnterKey();
 
 bool bNeedEnterVehicle = false;
 
@@ -69,6 +70,7 @@ static void NexionRunContextAction(const std::string& action)
     else if (action == "Y") LocalPlayerKeys.bKeys[ePadKeys::KEY_YES] = true;
     else if (action == "N") LocalPlayerKeys.bKeys[ePadKeys::KEY_NO] = true;
     else if (action == "H") LocalPlayerKeys.bKeys[ePadKeys::KEY_CTRL_BACK] = true;
+    else if (action == "F") NexionPressEnterKey();
 }
 // Mantido para compatibilidade com o desenho de CButton legado.
 bool OpenButton = false;
