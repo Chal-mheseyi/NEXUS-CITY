@@ -19,6 +19,12 @@ void NexionPressEnterKey();
 
 bool bNeedEnterVehicle = false;
 
+// Queue the native F/enter action for the existing CPad vehicle hook.
+void NexionPressEnterKey()
+{
+    bNeedEnterVehicle = true;
+}
+
 // ---- Context button: the server sends a hint through game text: ~INT~<action>|<label>
 //   action = Y / N / H (key press) or a chat command such as /en
 //   "~INT~OFF" hides the button.
