@@ -1,5 +1,5 @@
-#include "logfilter.h"
 ﻿#include <jni.h>
+#include "logfilter.h"
 #include <pthread.h>
 #include <atomic>
 #include <syscall.h>
