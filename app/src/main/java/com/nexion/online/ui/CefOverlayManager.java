@@ -22,6 +22,7 @@ public class CefOverlayManager {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private WebView webView;
     private boolean pageReady = false;
+    private volatile boolean interactive = false;
 
     public CefOverlayManager(Activity activity, ActionListener listener) {
         this.activity = activity;
@@ -32,7 +33,7 @@ public class CefOverlayManager {
     public void attach() {
         mainHandler.post(() -> {
             if (webView != null) return;
-            webView = new WebView(activity);
+            webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { return interactive && super.dispatchTouchEvent(ev); } };
             webView.setBackgroundColor(Color.TRANSPARENT);
             webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
 
@@ -70,12 +71,28 @@ public class CefOverlayManager {
     public void dispatchEvent(final String jsonPayload) {
         mainHandler.post(() -> {
             if (webView == null || !pageReady || jsonPayload == null) return;
+            updateInteractive(jsonPayload);
             String quoted = JSONObject.quote(jsonPayload);
             webView.evaluateJavascript(
                 "if (window.NexusCef) { window.NexusCef.dispatch(" + quoted + "); }",
                 null
             );
         });
+    }
+
+    private void updateInteractive(String json) {
+        try {
+            String t = new JSONObject(json).optString("type");
+            switch (t) {
+                case "auth_show": case "char_select": case "char_create":
+                case "inv_open": case "phone_open": case "atm_open": case "garage_open":
+                    interactive = true; break;
+                case "auth_close": case "inv_close": case "phone_close":
+                case "atm_close": case "garage_close":
+                    interactive = false; break;
+                default: break;
+            }
+        } catch (Exception ignored) {}
     }
 
     public void destroy() {
