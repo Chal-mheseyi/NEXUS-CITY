@@ -28,6 +28,7 @@ public:
     void SetMusicPlaylist(const char* tracks[], int trackCount, const char* title);
     void StopLoadingMusic();
     void ShowTab();
+    void DispatchCefEvent(const char* jsonPayload);
     void HideTab();
     void SetTab(int id, char* names, int score, int pings);
     void ClearTab();
@@ -70,6 +71,7 @@ public:
     jmethodID s_stopLoadingMusic;
     jmethodID s_ShowDialog;
     jmethodID s_showTab;
+    jmethodID s_dispatchCefEvent;
     jmethodID s_setTab;
     jmethodID s_clearTab;
     jmethodID s_hideTab;

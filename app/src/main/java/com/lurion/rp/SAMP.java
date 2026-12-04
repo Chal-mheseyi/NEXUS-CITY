@@ -1,4 +1,5 @@
 package com.nexion.online;
+import com.nexion.online.ui.CefOverlayManager;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -29,6 +30,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     private HeightProvider mHeightProvider;
 
     private LoadingScreen mLoadingScreen;
+    private CefOverlayManager mCefOverlay;
     private boolean mMusicStarted = false;
 
 
@@ -246,6 +248,8 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
     // Native functions that need empty counterparts in Java
+public void dispatchCefEvent(String jsonPayload) { if (mCefOverlay != null) { mCefOverlay.dispatchEvent(jsonPayload); } }
+private native void nativeSendCefAction(String action, String payload);
     private native void onInputEnd(byte[] str);
 
     // Empty methods to satisfy native calls
@@ -302,6 +306,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         mKeyboard = new CustomKeyboard(this);
 
         mLoadingScreen = new LoadingScreen(this);
+mCefOverlay = new CefOverlayManager(this, (action, payload) -> { nativeSendCefAction(action, payload); }); mCefOverlay.attach();
 
         // --- The final solution is here ---
         // As soon as the activity is created, we display the loading screen.
@@ -412,6 +417,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     @Override
     public void onDestroy() {
+if (mCefOverlay != null) { mCefOverlay.destroy(); }
         Log.i(TAG, "**** onDestroy");
         if (mLoadingScreen != null) {
             mLoadingScreen.releaseMusic();

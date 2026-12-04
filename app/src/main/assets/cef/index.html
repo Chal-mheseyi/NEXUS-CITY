@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nexus City CEF</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f8fafc;
+      pointer-events: none;
+    }
+    .hud-root {
+      position: fixed;
+      inset: 0;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .brand-tag {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .stats-panel {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .money-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+      gap: 12px;
+    }
+    .cash { font-size: 16px; font-weight: 700; color: #4ade80; }
+    .bank { font-size: 11px; color: #cbd5e1; }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    .bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width 140ms ease; }
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(360px, 70vw);
+    }
+    .toast {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .toast strong { display: block; font-size: 12px; margin-bottom: 2px; }
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .voice-chip {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .voice-chip.talking { border-color: #22c55e; color: #86efac; }
+    .speedo {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 210px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .speedo.visible { display: flex; }
+    .speed-main { display: flex; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+    .speed-val { font-size: 30px; font-weight: 700; line-height: 1; }
+    .speed-unit { font-size: 11px; color: #94a3b8; margin-left: 4px; }
+    .gear { font-size: 13px; font-weight: 700; color: #60a5fa; }
+    .veh-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .veh-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .veh-btn.on { background: rgba(37, 99, 235, 0.35); border-color: #3b82f6; color: #fff; }
+
+    /* Auth & Character Creator Overlay */
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: auto;
+    }
+    .auth-backdrop.open { display: flex; }
+    .auth-card {
+      width: min(560px, 94vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-header { display: flex; justify-content: space-between; align-items: baseline; }
+    .auth-title { font-size: 18px; font-weight: 700; }
+    .auth-sub { font-size: 12px; color: #94a3b8; }
+    .auth-error {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: none;
+    }
+    .auth-error.show { display: block; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: #cbd5e1; }
+    .field input, .field select {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slot-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .slot-card {
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slot-card strong { font-size: 13px; }
+    .slot-card span { font-size: 11px; color: #94a3b8; }
+
+    /* 20-Slot Inventory Overlay */
+    .inv-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.54);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: auto;
+    }
+    .inv-backdrop.open { display: flex; }
+    .inv-shell {
+      width: min(760px, 95vw);
+      max-height: 92vh;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .inv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .inv-weight { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; color: #cbd5e1; }
+    .inv-weight-bar { width: 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .inv-weight-fill { height: 100%; background: #3b82f6; transition: width 150ms ease; }
+    .inv-body { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; min-height: 0; }
+    .inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .inv-slot {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .inv-slot.active { border-color: #3b82f6; background: rgba(37, 99, 235, 0.22); }
+    .inv-slot.move-src { border-color: #f59e0b; background: rgba(245, 158, 11, 0.18); }
+    .inv-slot-top { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .inv-slot-name { font-size: 11px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .inv-inspector {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Smartphone CEF Overlay */
+    .phone-dock {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      width: 288px;
+      height: min(500px, 86vh);
+      background: #0b1120;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 26px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .phone-dock.open { display: flex; }
+    .phone-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #cbd5e1;
+      padding: 2px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .phone-screen {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .phone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .phone-tile {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 8px;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .phone-list { display: flex; flex-direction: column; gap: 6px; }
+    .phone-row {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .phone-call-banner {
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      border-radius: 10px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .phone-call-banner.show { display: flex; }
+
+    /* GTBank ATM Overlay */
+    .atm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: auto;
+    }
+    .atm-backdrop.open { display: flex; }
+    .atm-card {
+      width: min(560px, 94vw);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 4px solid #ea580c;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .atm-balances {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .atm-bal-box {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .atm-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .atm-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* Garage & Dealership Overlay */
+    .gar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      pointer-events: auto;
+    }
+    .gar-backdrop.open { display: flex; }
+    .gar-shell {
+      width: min(760px, 95vw);
+      max-height: 92vh;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gar-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 58vh;
+    }
+    .gar-item {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gar-row-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="hud-root" id="hudRoot">
+    <div class="top-row">
+      <div class="brand-tag" id="brandTag">Nexus City</div>
+      <div class="stats-panel">
+        <div class="money-row">
+          <span class="cash" id="cashVal">$0</span>
+          <span class="bank" id="bankVal">Bank $0</span>
+        </div>
+        <div class="bars">
+          <div class="bar-wrap">
+            <div class="bar-label"><span>HP</span><span id="hpNum">100</span></div>
+            <div class="bar-track"><div class="bar-fill" id="hpBar" style="width:100%;background:#ef4444;"></div></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Armor</span><span id="armNum">0</span></div>
+            <div class="bar-track"><div class="bar-fill" id="armBar" style="width:0%;background:#3b82f6;"></div></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Hunger</span><span id="hungNum">100</span></div>
+            <div class="bar-track"><div class="bar-fill" id="hungBar" style="width:100%;background:#f59e0b;"></div></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Thirst</span><span id="thirNum">100</span></div>
+            <div class="bar-track"><div class="bar-fill" id="thirBar" style="width:100%;background:#06b6d4;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <div class="bottom-row">
+      <div class="voice-chip" id="voiceChip">Voice: Standby</div>
+      <div class="speedo" id="speedo">
+        <div class="speed-main">
+          <div><span class="speed-val" id="speedVal">0</span><span class="speed-unit">KM/H</span></div>
+          <span class="gear" id="gearVal">N</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Fuel</span><span id="fuelNum">100%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="fuelBar" style="width:100%;background:#22c55e;"></div></div>
+        </div>
+        <div class="veh-actions">
+          <button class="veh-btn" id="btnEngine" onclick="sendCef('toggle_engine','')">ENG</button>
+          <button class="veh-btn" id="btnLock" onclick="sendCef('toggle_lock','')">LOCK</button>
+          <button class="veh-btn" id="btnLights" onclick="sendCef('toggle_lights','')">LGT</button>
+          <button class="veh-btn" id="btnBelt" onclick="sendCef('toggle_belt','')">BELT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth & Character Flow -->
+  <div class="auth-backdrop" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div>
+          <div class="auth-title" id="authTitle">Nexus City</div>
+          <div class="auth-sub" id="authSubtitle">Sign in to continue</div>
+        </div>
+      </div>
+      <div class="auth-error" id="authError"></div>
+
+      <!-- UCP Login / Register -->
+      <div id="viewAuthForm" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field">
+          <label for="authPass">UCP Password</label>
+          <input id="authPass" type="password" placeholder="Enter password" />
+        </div>
+        <button class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">Sign In</button>
+      </div>
+
+      <!-- Character Slots -->
+      <div id="viewCharSelect" style="display:none;flex-direction:column;gap:10px;">
+        <div class="slot-list" id="slotList"></div>
+      </div>
+
+      <!-- Character Creator -->
+      <div id="viewCharCreate" style="display:none;flex-direction:column;gap:10px;">
+        <div class="field-grid">
+          <div class="field">
+            <label for="charName">Character Name (First_Last)</label>
+            <input id="charName" type="text" placeholder="Ronnie_Varquez" />
+          </div>
+          <div class="field">
+            <label for="charGender">Gender & Starter Skin</label>
+            <select id="charGender">
+              <option value="1|137">Male (Skin 137)</option>
+              <option value="1|29">Male (Skin 29)</option>
+              <option value="2|93">Female (Skin 93)</option>
+              <option value="2|192">Female (Skin 192)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="charDob">Date of Birth (DD/MM/YYYY)</label>
+            <input id="charDob" type="text" placeholder="25/09/2001" />
+          </div>
+          <div class="field">
+            <label for="charOrigin">Origin Country</label>
+            <input id="charOrigin" type="text" placeholder="Nigeria" />
+          </div>
+          <div class="field">
+            <label for="charHeight">Height (cm)</label>
+            <input id="charHeight" type="number" value="175" min="140" max="210" />
+          </div>
+          <div class="field">
+            <label for="charWeight">Weight (kg)</label>
+            <input id="charWeight" type="number" value="72" min="45" max="150" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="submitCharCreate()">Create Character</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20-Slot Inventory Overlay -->
+  <div class="inv-backdrop" id="invOverlay">
+    <div class="inv-shell">
+      <div class="inv-head">
+        <div>
+          <div class="auth-title">Backpack Inventory</div>
+          <div class="auth-sub" id="invStatusText">Select a slot to use, move, drop, or give</div>
+        </div>
+        <div class="inv-weight">
+          <span id="invWeightLabel">0.0 / 100.0 kg</span>
+          <div class="inv-weight-bar"><div class="inv-weight-fill" id="invWeightBar" style="width:0%"></div></div>
+          <button class="btn-ghost" onclick="sendCef('inv_close','')">Close</button>
+        </div>
+      </div>
+      <div class="inv-body">
+        <div class="inv-grid" id="invGrid"></div>
+        <div class="inv-inspector">
+          <div>
+            <div class="auth-title" id="invSelName" style="font-size:15px;">No Slot Selected</div>
+            <div class="auth-sub" id="invSelMeta">Tap any occupied slot from the 20-slot grid.</div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="invQtyInput">Quantity</label>
+              <input id="invQtyInput" type="number" value="1" min="1" />
+            </div>
+            <div class="field">
+              <label for="invTargetInput">Target Player ID</label>
+              <input id="invTargetInput" type="number" value="0" min="0" />
+            </div>
+          </div>
+          <div class="inv-actions">
+            <button class="btn-primary" onclick="invAction('use')">Use</button>
+            <button class="btn-ghost" onclick="invAction('move')">Move Slot</button>
+            <button class="btn-ghost" onclick="invAction('drop')">Drop</button>
+            <button class="btn-ghost" onclick="invAction('give')">Give</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smartphone CEF Overlay -->
+  <div class="phone-dock" id="phoneOverlay">
+    <div class="phone-statusbar">
+      <span id="phoneMyNum">0803-000-000</span>
+      <button class="btn-ghost" style="padding:2px 8px;font-size:10px;" onclick="sendCef('phone_close','')">Close</button>
+    </div>
+    <div class="phone-call-banner" id="phoneCallBanner">
+      <div style="font-size:12px;font-weight:700;" id="phoneCallTitle">Incoming Call</div>
+      <div style="font-size:11px;color:#cbd5e1;" id="phoneCallPeer">Unknown</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-primary" style="flex:1;padding:5px;" onclick="sendCef('phone_pickup','')">Answer</button>
+        <button class="btn-ghost" style="flex:1;padding:5px;border-color:#ef4444;color:#fecaca;" onclick="sendCef('phone_hangup','')">End</button>
+      </div>
+    </div>
+    <div class="phone-screen" id="phoneScreen">
+      <div style="display:flex;gap:4px;">
+        <button class="btn-ghost" style="flex:1;padding:5px;font-size:10px;" onclick="setPhoneTab('home')">Home</button>
+        <button class="btn-ghost" style="flex:1;padding:5px;font-size:10px;" onclick="setPhoneTab('dial')">Dial</button>
+        <button class="btn-ghost" style="flex:1;padding:5px;font-size:10px;" onclick="setPhoneTab('sms')">Chat</button>
+        <button class="btn-ghost" style="flex:1;padding:5px;font-size:10px;" onclick="setPhoneTab('feed')">Feed</button>
+      </div>
+      <div id="phoneTabHome" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="phone-row">
+          <span style="color:#94a3b8;">GTBank Balance</span>
+          <strong style="font-size:15px;color:#4ade80;" id="phoneBankVal">$0</strong>
+        </div>
+        <div class="phone-grid">
+          <button class="phone-tile" onclick="setPhoneTab('dial')">Dialer</button>
+          <button class="phone-tile" onclick="setPhoneTab('sms')">WhatsApp</button>
+          <button class="phone-tile" onclick="setPhoneTab('contacts')">Contacts</button>
+          <button class="phone-tile" onclick="setPhoneTab('feed')">City Feed</button>
+        </div>
+      </div>
+      <div id="phoneTabDial" style="display:none;flex-direction:column;gap:8px;">
+        <div class="field">
+          <label for="phoneDialInput">Phone Number</label>
+          <input id="phoneDialInput" type="text" placeholder="0803-419-204" />
+        </div>
+        <button class="btn-primary" onclick="sendCef('phone_call', document.getElementById('phoneDialInput').value.trim())">Call Number</button>
+      </div>
+      <div id="phoneTabSms" style="display:none;flex-direction:column;gap:8px;">
+        <div class="phone-list" id="phoneMsgList"></div>
+        <div class="field">
+          <label for="phoneSmsTarget">Number</label>
+          <input id="phoneSmsTarget" type="text" placeholder="0803-419-204" />
+        </div>
+        <div class="field">
+          <label for="phoneSmsText">Message</label>
+          <input id="phoneSmsText" type="text" placeholder="Meet at GTBank plaza" />
+        </div>
+        <button class="btn-primary" onclick="submitPhoneSms()">Send Message</button>
+      </div>
+      <div id="phoneTabContacts" style="display:none;flex-direction:column;gap:8px;">
+        <div class="phone-list" id="phoneContactList"></div>
+        <div class="field">
+          <label for="phoneNewName">Contact Name</label>
+          <input id="phoneNewName" type="text" placeholder="Marcus_Vance" />
+        </div>
+        <div class="field">
+          <label for="phoneNewNum">Number</label>
+          <input id="phoneNewNum" type="text" placeholder="0803-552-109" />
+        </div>
+        <button class="btn-primary" onclick="submitAddContact()">Save Contact</button>
+      </div>
+      <div id="phoneTabFeed" style="display:none;flex-direction:column;gap:8px;">
+        <div class="field">
+          <label for="phoneTweetInput">Post City Tweet</label>
+          <input id="phoneTweetInput" type="text" placeholder="Selling Sultan full tune..." />
+        </div>
+        <button class="btn-primary" onclick="submitPhoneTweet()">Post Tweet</button>
+        <div class="phone-list" id="phoneTweetList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GTBank ATM Overlay -->
+  <div class="atm-backdrop" id="atmOverlay">
+    <div class="atm-card">
+      <div class="auth-header">
+        <div>
+          <div class="auth-title">GTBank Terminal</div>
+          <div class="auth-sub" id="atmMetaText">Account #0 · ATM Limit $100,000</div>
+        </div>
+        <button class="btn-ghost" onclick="sendCef('atm_close','')">Close</button>
+      </div>
+      <div class="auth-error" id="atmError"></div>
+      <div class="atm-balances">
+        <div class="atm-bal-box">
+          <div class="auth-sub">Bank Balance</div>
+          <div style="font-size:18px;font-weight:700;color:#4ade80;" id="atmBankVal">$0</div>
+        </div>
+        <div class="atm-bal-box">
+          <div class="auth-sub">Pocket Cash</div>
+          <div style="font-size:18px;font-weight:700;color:#f8fafc;" id="atmCashVal">$0</div>
+        </div>
+      </div>
+      <div class="atm-tabs">
+        <button class="btn-primary" id="atmTabWithdraw" onclick="setAtmMode('withdraw')">Withdraw</button>
+        <button class="btn-ghost" id="atmTabDeposit" onclick="setAtmMode('deposit')">Deposit</button>
+        <button class="btn-ghost" id="atmTabTransfer" onclick="setAtmMode('transfer')">Transfer</button>
+      </div>
+      <div class="field" id="atmTransferWrap" style="display:none;">
+        <label for="atmTargetRek">Recipient Account Number</label>
+        <input id="atmTargetRek" type="number" placeholder="104829" />
+      </div>
+      <div class="field">
+        <label for="atmAmountInput">Amount ($)</label>
+        <input id="atmAmountInput" type="number" value="5000" min="1" />
+      </div>
+      <div class="atm-presets">
+        <button class="btn-ghost" onclick="document.getElementById('atmAmountInput').value='1000'">$1,000</button>
+        <button class="btn-ghost" onclick="document.getElementById('atmAmountInput').value='5000'">$5,000</button>
+        <button class="btn-ghost" onclick="document.getElementById('atmAmountInput').value='25000'">$25,000</button>
+        <button class="btn-ghost" onclick="document.getElementById('atmAmountInput').value='50000'">$50,000</button>
+      </div>
+      <button class="btn-primary" style="background:#ea580c;" onclick="submitAtmAction()">Confirm Transaction</button>
+    </div>
+  </div>
+
+  <!-- Garage & Dealership Overlay -->
+  <div class="gar-backdrop" id="garageOverlay">
+    <div class="gar-shell">
+      <div class="auth-header">
+        <div>
+          <div class="auth-title">Garage &amp; Nexus Motors</div>
+          <div class="auth-sub" id="garBankText">Bank Balance $0</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" id="garTabMy" onclick="setGarageTab('garage')">My Garage</button>
+          <button class="btn-ghost" id="garTabDealer" onclick="setGarageTab('dealer')">Dealership</button>
+          <button class="btn-ghost" onclick="sendCef('garage_close','')">Close</button>
+        </div>
+      </div>
+      <div class="gar-list" id="garList"></div>
+    </div>
+  </div>
+
+  <script>
+    var currentAuthMode = 'login';
+    var invState = { items: [], selectedSlot: -1, moveSource: -1, weight: 0, maxWeight: 100 };
+    var phoneState = { number: '0803-000-000', bank: 0, contacts: [], messages: [], tweets: [] };
+    var atmMode = 'withdraw';
+    var garageState = { tab: 'garage', bank: 0, vehicles: [], showroom: [
+      { model: 560, name: 'Sultan', price: 85000 },
+      { model: 562, name: 'Elegy', price: 110000 },
+      { model: 495, name: 'Sandking', price: 135000 },
+      { model: 522, name: 'NRG-500', price: 165000 },
+      { model: 451, name: 'Turismo', price: 290000 },
+      { model: 411, name: 'Infernus', price: 420000 }
+    ] };
+
+    function setBar(idNum, idBar, val) {
+      var clamped = Math.max(0, Math.min(100, Number(val) || 0));
+      document.getElementById(idNum).textContent = String(Math.round(clamped));
+      document.getElementById(idBar).style.width = clamped + '%';
+    }
+
+    function sendCef(action, payload) {
+      if (window.NexusCefBridge && typeof window.NexusCefBridge.sendAction === 'function') {
+        window.NexusCefBridge.sendAction(action, payload || '');
+      }
+    }
+
+    function showAuthError(msg) {
+      var el = document.getElementById('authError');
+      if (!msg) {
+        el.classList.remove('show');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+    }
+
+    function submitAuth() {
+      var pass = document.getElementById('authPass').value || '';
+      if (pass.length < 4) {
+        showAuthError('Password must be at least 4 characters.');
+        return;
+      }
+      showAuthError('');
+      sendCef(currentAuthMode === 'register' ? 'auth_register' : 'auth_login', pass);
+    }
+
+    function submitCharCreate() {
+      var name = (document.getElementById('charName').value || '').trim();
+      var gPair = (document.getElementById('charGender').value || '1|137').split('|');
+      var dob = (document.getElementById('charDob').value || '').trim();
+      var origin = (document.getElementById('charOrigin').value || '').trim();
+      var height = Number(document.getElementById('charHeight').value) || 175;
+      var weight = Number(document.getElementById('charWeight').value) || 72;
+      if (!/^[A-Z][a-z]+_[A-Z][a-z]+$/.test(name)) {
+        showAuthError('Use First_Last format (e.g. Ronnie_Varquez).');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) {
+        showAuthError('Enter Date of Birth as DD/MM/YYYY.');
+        return;
+      }
+      if (!origin) {
+        showAuthError('Enter your character country of birth.');
+        return;
+      }
+      showAuthError('');
+      sendCef('char_create', [name, gPair[0], gPair[1], dob, height, weight, origin].join('|'));
+    }
+
+    function setAuthView(view) {
+      document.getElementById('authOverlay').classList.add('open');
+      document.getElementById('hudRoot').style.display = 'none';
+      document.getElementById('viewAuthForm').style.display = view === 'auth' ? 'flex' : 'none';
+      document.getElementById('viewCharSelect').style.display = view === 'chars' ? 'flex' : 'none';
+      document.getElementById('viewCharCreate').style.display = view === 'create' ? 'flex' : 'none';
+    }
+
+    function pushToast(title, body) {
+      var stack = document.getElementById('toastStack');
+      var node = document.createElement('div');
+      node.className = 'toast';
+      var strong = document.createElement('strong');
+      strong.textContent = title || 'Notice';
+      var span = document.createElement('span');
+      span.textContent = body || '';
+      node.appendChild(strong);
+      node.appendChild(span);
+      stack.appendChild(node);
+      setTimeout(function() { node.remove(); }, 4000);
+    }
+
+    window.NexusCef = {
+      dispatch: function(raw) {
+        var msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!msg || !msg.type) return;
+        if (msg.type === 'auth_show') {
+          currentAuthMode = msg.mode === 'register' ? 'register' : 'login';
+          document.getElementById('authTitle').textContent = 'Nexus City';
+          document.getElementById('authSubtitle').textContent =
+            (currentAuthMode === 'register' ? 'Register UCP: ' : 'Login UCP: ') + (msg.ucp || '');
+          document.getElementById('authSubmitBtn').textContent =
+            currentAuthMode === 'register' ? 'Create Account' : 'Enter City';
+          document.getElementById('authPass').value = '';
+          showAuthError(msg.error || '');
+          setAuthView('auth');
+        } else if (msg.type === 'char_select') {
+          document.getElementById('authSubtitle').textContent = 'Select Character Slot';
+          showAuthError(msg.error || '');
+          var list = document.getElementById('slotList');
+          list.innerHTML = '';
+          (msg.slots || []).forEach(function(slot, idx) {
+            var btn = document.createElement('button');
+            btn.className = 'slot-card';
+            var title = document.createElement('strong');
+            title.textContent = slot.name || ('Empty Slot ' + (idx + 1));
+            var sub = document.createElement('span');
+            sub.textContent = slot.name ? ('Level ' + (slot.level || 1) + ' · $' + (slot.cash || 0)) : 'Create New Character';
+            btn.appendChild(title);
+            btn.appendChild(sub);
+            btn.onclick = function() {
+              if (slot.name) sendCef('char_select', String(idx));
+              else setAuthView('create');
+            };
+            list.appendChild(btn);
+          });
+          setAuthView('chars');
+        } else if (msg.type === 'char_create') {
+          document.getElementById('authSubtitle').textContent = 'New Character Registration';
+          showAuthError(msg.error || '');
+          setAuthView('create');
+        } else if (msg.type === 'auth_error') {
+          showAuthError(msg.message || 'Action failed.');
+        } else if (msg.type === 'auth_close') {
+          document.getElementById('authOverlay').classList.remove('open');
+          document.getElementById('hudRoot').style.display = 'flex';
+        } else if (msg.type === 'hud') {
+          if (msg.playerId !== undefined) {
+            document.getElementById('brandTag').textContent = 'Nexus City · ID ' + msg.playerId;
+          }
+          document.getElementById('cashVal').textContent = '$' + Number(msg.cash || 0).toLocaleString();
+          document.getElementById('bankVal').textContent = 'Bank $' + Number(msg.bank || 0).toLocaleString();
+          setBar('hpNum', 'hpBar', msg.health);
+          setBar('armNum', 'armBar', msg.armor);
+          setBar('hungNum', 'hungBar', msg.hunger);
+          setBar('thirNum', 'thirBar', msg.thirst);
+          var voiceEl = document.getElementById('voiceChip');
+          voiceEl.textContent = msg.talking ? 'Voice: Transmitting' : 'Voice: Standby';
+          voiceEl.className = msg.talking ? 'voice-chip talking' : 'voice-chip';
+        } else if (msg.type === 'speedo') {
+          var box = document.getElementById('speedo');
+          if (!msg.visible) {
+            box.classList.remove('visible');
+            return;
+          }
+          box.classList.add('visible');
+          document.getElementById('speedVal').textContent = String(Math.round(msg.speed || 0));
+          document.getElementById('gearVal').textContent = msg.gear || 'D';
+          var fuel = Math.max(0, Math.min(100, Number(msg.fuel) || 0));
+          document.getElementById('fuelNum').textContent = Math.round(fuel) + '%';
+          document.getElementById('fuelBar').style.width = fuel + '%';
+          document.getElementById('btnEngine').classList.toggle('on', Boolean(msg.engine));
+          document.getElementById('btnLock').classList.toggle('on', Boolean(msg.locked));
+          document.getElementById('btnLights').classList.toggle('on', Boolean(msg.lights));
+          document.getElementById('btnBelt').classList.toggle('on', Boolean(msg.seatbelt));
+        } else if (msg.type === 'notify') {
+          pushToast(msg.title, msg.body);
+        } else if (msg.type === 'inv_open') {
+          invState.items = Array.isArray(msg.items) ? msg.items : [];
+          invState.weight = Number(msg.weight) || 0;
+          invState.maxWeight = Number(msg.maxWeight) || 100;
+          invState.moveSource = -1;
+          if (invState.selectedSlot < 0 && invState.items.length > 0) {
+            invState.selectedSlot = invState.items[0].slot;
+          }
+          renderInventory();
+          document.getElementById('invOverlay').classList.add('open');
+        } else if (msg.type === 'inv_close') {
+          document.getElementById('invOverlay').classList.remove('open');
+        } else if (msg.type === 'phone_open') {
+          phoneState.number = msg.number || phoneState.number;
+          phoneState.bank = Number(msg.bank) || 0;
+          phoneState.contacts = Array.isArray(msg.contacts) ? msg.contacts : [];
+          if (Array.isArray(msg.messages)) phoneState.messages = msg.messages;
+          if (Array.isArray(msg.tweets)) phoneState.tweets = msg.tweets;
+          renderPhone();
+          document.getElementById('phoneOverlay').classList.add('open');
+        } else if (msg.type === 'phone_close') {
+          document.getElementById('phoneOverlay').classList.remove('open');
+        } else if (msg.type === 'phone_call_state') {
+          var banner = document.getElementById('phoneCallBanner');
+          if (!msg.state || msg.state === 'idle') {
+            banner.classList.remove('show');
+          } else {
+            document.getElementById('phoneCallTitle').textContent = msg.state === 'ringing' ? 'Incoming Call' : (msg.state === 'active' ? 'In Call' : 'Dialing...');
+            document.getElementById('phoneCallPeer').textContent = (msg.peerName || 'Unknown') + ' (' + (msg.peerNumber || '') + ')';
+            banner.classList.add('show');
+            document.getElementById('phoneOverlay').classList.add('open');
+          }
+        } else if (msg.type === 'phone_msg_push') {
+          phoneState.messages.unshift({ from: msg.from || 'Unknown', number: msg.number || '', text: msg.text || '' });
+          renderPhone();
+        } else if (msg.type === 'phone_tweet_push') {
+          phoneState.tweets.unshift({ author: msg.author || 'Citizen', text: msg.text || '' });
+          renderPhone();
+        } else if (msg.type === 'atm_open') {
+          document.getElementById('atmBankVal').textContent = '$' + Number(msg.bank || 0).toLocaleString();
+          document.getElementById('atmCashVal').textContent = '$' + Number(msg.cash || 0).toLocaleString();
+          var limText = msg.isBranch ? 'GTBank Branch (Unlimited)' : ('ATM Cap $' + Number(msg.limit || 100000).toLocaleString());
+          document.getElementById('atmMetaText').textContent = 'Account #' + (msg.accountNo || 0) + ' · ' + limText + ' · Fee $' + Number(msg.fee || 0);
+          var errBox = document.getElementById('atmError');
+          if (msg.error) { errBox.textContent = msg.error; errBox.classList.add('show'); }
+          else { errBox.textContent = ''; errBox.classList.remove('show'); }
+          document.getElementById('atmOverlay').classList.add('open');
+        } else if (msg.type === 'atm_error') {
+          var errEl = document.getElementById('atmError');
+          errEl.textContent = msg.message || 'Transaction failed.';
+          errEl.classList.add('show');
+        } else if (msg.type === 'atm_close') {
+          document.getElementById('atmOverlay').classList.remove('open');
+        } else if (msg.type === 'garage_open') {
+          garageState.bank = Number(msg.bank) || 0;
+          garageState.vehicles = Array.isArray(msg.vehicles) ? msg.vehicles : [];
+          if (Array.isArray(msg.showroom)) garageState.showroom = msg.showroom;
+          renderGarage();
+          document.getElementById('garageOverlay').classList.add('open');
+        } else if (msg.type === 'garage_close') {
+          document.getElementById('garageOverlay').classList.remove('open');
+        }
+      }
+    };
+
+    function setGarageTab(tab) {
+      garageState.tab = tab;
+      document.getElementById('garTabMy').className = tab === 'garage' ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('garTabDealer').className = tab === 'dealer' ? 'btn-primary' : 'btn-ghost';
+      renderGarage();
+    }
+
+    function renderGarage() {
+      document.getElementById('garBankText').textContent = 'GTBank Balance $' + garageState.bank.toLocaleString();
+      var list = document.getElementById('garList');
+      list.innerHTML = '';
+
+      if (garageState.tab === 'garage') {
+        garageState.vehicles.forEach(function(v) {
+          var card = document.createElement('div');
+          card.className = 'gar-item';
+          var title = document.createElement('strong');
+          title.textContent = v.name + ' · ' + (v.plate || 'NO-PLATE');
+          var meta = document.createElement('div');
+          meta.className = 'auth-sub';
+          meta.textContent = (v.impounded ? 'Impounded' : (v.spawned ? 'Spawned' : 'Parked')) + ' · Fuel ' + Math.round(v.fuel || 0) + '%';
+          var actions = document.createElement('div');
+          actions.className = 'gar-row-actions';
+
+          var b1 = document.createElement('button');
+          b1.className = 'btn-primary';
+          b1.style.padding = '6px';
+          b1.style.fontSize = '11px';
+          b1.textContent = v.spawned ? 'Store' : 'Spawn';
+          b1.onclick = function() { sendCef('veh_toggle_spawn', String(v.id)); };
+
+          var b2 = document.createElement('button');
+          b2.className = 'btn-ghost';
+          b2.style.padding = '6px';
+          b2.style.fontSize = '11px';
+          b2.textContent = 'GPS';
+          b2.onclick = function() { sendCef('veh_locate', String(v.id)); };
+
+          var b3 = document.createElement('button');
+          b3.className = 'btn-ghost';
+          b3.style.padding = '6px';
+          b3.style.fontSize = '11px';
+          b3.textContent = 'Lock';
+          b3.onclick = function() { sendCef('veh_lock', String(v.id)); };
+
+          actions.appendChild(b1);
+          actions.appendChild(b2);
+          actions.appendChild(b3);
+          card.appendChild(title);
+          card.appendChild(meta);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+      } else {
+        garageState.showroom.forEach(function(car) {
+          var card = document.createElement('div');
+          card.className = 'gar-item';
+          var title = document.createElement('strong');
+          title.textContent = car.name + ' (#' + car.model + ')';
+          var meta = document.createElement('div');
+          meta.className = 'auth-sub';
+          meta.textContent = '$' + Number(car.price).toLocaleString();
+          var buyBtn = document.createElement('button');
+          buyBtn.className = 'btn-primary';
+          buyBtn.style.padding = '7px';
+          buyBtn.style.fontSize = '11px';
+          buyBtn.textContent = 'Buy with Bank';
+          buyBtn.onclick = function() { sendCef('dealer_buy', car.model + '|' + car.price); };
+          card.appendChild(title);
+          card.appendChild(meta);
+          card.appendChild(buyBtn);
+          list.appendChild(card);
+        });
+      }
+    }
+
+    function setAtmMode(mode) {
+      atmMode = mode;
+      document.getElementById('atmTransferWrap').style.display = mode === 'transfer' ? 'flex' : 'none';
+      document.getElementById('atmTabWithdraw').className = mode === 'withdraw' ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('atmTabDeposit').className = mode === 'deposit' ? 'btn-primary' : 'btn-ghost';
+      document.getElementById('atmTabTransfer').className = mode === 'transfer' ? 'btn-primary' : 'btn-ghost';
+    }
+
+    function submitAtmAction() {
+      var amt = Math.max(1, Number(document.getElementById('atmAmountInput').value) || 0);
+      if (atmMode === 'transfer') {
+        var target = Number(document.getElementById('atmTargetRek').value) || 0;
+        if (target <= 0) {
+          var errEl = document.getElementById('atmError');
+          errEl.textContent = 'Enter a valid recipient account number.';
+          errEl.classList.add('show');
+          return;
+        }
+        sendCef('atm_transfer', target + '|' + amt);
+      } else if (atmMode === 'deposit') {
+        sendCef('atm_deposit', String(amt));
+      } else {
+        sendCef('atm_withdraw', String(amt));
+      }
+    }
+
+    function setPhoneTab(tab) {
+      ['Home', 'Dial', 'Sms', 'Contacts', 'Feed'].forEach(function(k) {
+        var id = 'phoneTab' + k;
+        document.getElementById(id).style.display = (k.toLowerCase() === tab) ? 'flex' : 'none';
+      });
+    }
+
+    function renderPhone() {
+      document.getElementById('phoneMyNum').textContent = phoneState.number;
+      document.getElementById('phoneBankVal').textContent = '$' + phoneState.bank.toLocaleString();
+      var cList = document.getElementById('phoneContactList');
+      cList.innerHTML = '';
+      phoneState.contacts.forEach(function(c) {
+        var row = document.createElement('div');
+        row.className = 'phone-row';
+        row.innerHTML = '';
+        var b = document.createElement('strong');
+        b.textContent = c.name + (c.online ? ' (Online)' : '');
+        var s = document.createElement('span');
+        s.style.color = '#94a3b8';
+        s.textContent = c.number;
+        row.appendChild(b);
+        row.appendChild(s);
+        row.onclick = function() {
+          document.getElementById('phoneDialInput').value = c.number;
+          document.getElementById('phoneSmsTarget').value = c.number;
+          setPhoneTab('dial');
+        };
+        cList.appendChild(row);
+      });
+
+      var mList = document.getElementById('phoneMsgList');
+      mList.innerHTML = '';
+      phoneState.messages.slice(0, 6).forEach(function(m) {
+        var row = document.createElement('div');
+        row.className = 'phone-row';
+        var b = document.createElement('strong');
+        b.textContent = m.from;
+        var s = document.createElement('span');
+        s.textContent = m.text;
+        row.appendChild(b);
+        row.appendChild(s);
+        mList.appendChild(row);
+      });
+
+      var tList = document.getElementById('phoneTweetList');
+      tList.innerHTML = '';
+      phoneState.tweets.slice(0, 6).forEach(function(t) {
+        var row = document.createElement('div');
+        row.className = 'phone-row';
+        var b = document.createElement('strong');
+        b.textContent = '@' + t.author;
+        var s = document.createElement('span');
+        s.textContent = t.text;
+        row.appendChild(b);
+        row.appendChild(s);
+        tList.appendChild(row);
+      });
+    }
+
+    function submitPhoneSms() {
+      var num = (document.getElementById('phoneSmsTarget').value || '').trim();
+      var text = (document.getElementById('phoneSmsText').value || '').trim();
+      if (!num || !text) return;
+      sendCef('phone_sms', num + '|' + text);
+      document.getElementById('phoneSmsText').value = '';
+    }
+
+    function submitAddContact() {
+      var name = (document.getElementById('phoneNewName').value || '').trim();
+      var num = (document.getElementById('phoneNewNum').value || '').trim();
+      if (!name || !num) return;
+      sendCef('phone_add_contact', name + '|' + num);
+      document.getElementById('phoneNewName').value = '';
+      document.getElementById('phoneNewNum').value = '';
+    }
+
+    function submitPhoneTweet() {
+      var text = (document.getElementById('phoneTweetInput').value || '').trim();
+      if (!text) return;
+      sendCef('phone_tweet', text);
+      document.getElementById('phoneTweetInput').value = '';
+    }
+
+    function renderInventory() {
+      var grid = document.getElementById('invGrid');
+      grid.innerHTML = '';
+      var pct = Math.max(0, Math.min(100, (invState.weight / invState.maxWeight) * 100));
+      document.getElementById('invWeightLabel').textContent = invState.weight.toFixed(1) + ' / ' + invState.maxWeight.toFixed(1) + ' kg';
+      document.getElementById('invWeightBar').style.width = pct + '%';
+
+      var bySlot = {};
+      invState.items.forEach(function(it) { bySlot[it.slot] = it; });
+
+      for (var s = 0; s < 20; s++) {
+        (function(slotIdx) {
+          var item = bySlot[slotIdx];
+          var btn = document.createElement('button');
+          btn.className = 'inv-slot';
+          if (invState.selectedSlot === slotIdx) btn.className += ' active';
+          if (invState.moveSource === slotIdx) btn.className += ' move-src';
+
+          var top = document.createElement('div');
+          top.className = 'inv-slot-top';
+          var idxSpan = document.createElement('span');
+          idxSpan.textContent = '#' + (slotIdx + 1);
+          var qtySpan = document.createElement('span');
+          qtySpan.textContent = item ? ('x' + item.qty) : '';
+          top.appendChild(idxSpan);
+          top.appendChild(qtySpan);
+
+          var nameDiv = document.createElement('div');
+          nameDiv.className = 'inv-slot-name';
+          nameDiv.textContent = item ? item.name : 'Empty';
+          if (!item) nameDiv.style.color = '#475569';
+
+          btn.appendChild(top);
+          btn.appendChild(nameDiv);
+          btn.onclick = function() {
+            if (invState.moveSource !== -1 && invState.moveSource !== slotIdx) {
+              var src = invState.moveSource;
+              invState.moveSource = -1;
+              sendCef('inv_move', src + '|' + slotIdx);
+              return;
+            }
+            invState.selectedSlot = slotIdx;
+            renderInventory();
+          };
+          grid.appendChild(btn);
+        })(s);
+      }
+
+      var sel = bySlot[invState.selectedSlot];
+      document.getElementById('invSelName').textContent = sel ? sel.name : 'Empty Slot #' + (invState.selectedSlot + 1);
+      document.getElementById('invSelMeta').textContent = sel
+        ? ('Qty: ' + sel.qty + ' · Model #' + sel.model + ' · ' + Number(sel.weight || 0).toFixed(2) + ' kg')
+        : 'Select an occupied item slot to use, move, drop, or give.';
+      document.getElementById('invStatusText').textContent = invState.moveSource !== -1
+        ? ('Moving slot #' + (invState.moveSource + 1) + ' — tap destination slot')
+        : 'Select a slot to use, move, drop, or give';
+    }
+
+    function invAction(kind) {
+      if (invState.selectedSlot < 0) return;
+      var qty = Math.max(1, Number(document.getElementById('invQtyInput').value) || 1);
+      var target = Math.max(0, Number(document.getElementById('invTargetInput').value) || 0);
+      if (kind === 'use') sendCef('inv_use', String(invState.selectedSlot));
+      else if (kind === 'move') {
+        invState.moveSource = invState.moveSource === invState.selectedSlot ? -1 : invState.selectedSlot;
+        renderInventory();
+      } else if (kind === 'drop') sendCef('inv_drop', invState.selectedSlot + '|' + qty);
+      else if (kind === 'give') sendCef('inv_give', invState.selectedSlot + '|' + target + '|' + qty);
+    }
+  </script>
+</body>
+</html>
