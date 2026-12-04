@@ -39,7 +39,7 @@ public class CefOverlayManager {
 
             WebSettings settings = webView.getSettings();
             settings.setJavaScriptEnabled(true);
-            settings.setDomStorageEnabled(false);
+            settings.setDomStorageEnabled(true);
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
 
@@ -50,6 +50,7 @@ public class CefOverlayManager {
                         listener.onCefAction(action, payload != null ? payload : "");
                     }
                 }
+@JavascriptInterface public void setInteractive(boolean v) { interactive = v; }
             }, "NexusCefBridge");
 
             webView.setWebViewClient(new android.webkit.WebViewClient() {

@@ -807,10 +807,19 @@
       setTimeout(function() { node.remove(); }, 4000);
     }
 
+    window.addEventListener('message', function(e) {
+      var d = e.data; if (!d) return;
+      if (d.nxAction) sendCef(d.nxAction, d.payload || '');
+      if (d.nxInteractive !== undefined) {
+        document.getElementById('phoneFrame').style.pointerEvents = d.nxInteractive ? 'auto' : 'none';
+        if (window.NexusCefBridge && window.NexusCefBridge.setInteractive) window.NexusCefBridge.setInteractive(!!d.nxInteractive);
+      }
+    });
     window.NexusCef = {
       dispatch: function(raw) {
         var msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (!msg || !msg.type) return;
+        if (msg.type.indexOf('phone_') === 0) { var pf = document.getElementById('phoneFrame'); if (pf && pf.contentWindow) pf.contentWindow.postMessage({nxEvent: msg}, '*'); return; }
         if (msg.type === 'auth_show') {
           currentAuthMode = msg.mode === 'register' ? 'register' : 'login';
           document.getElementById('authTitle').textContent = 'Nexus City';
@@ -1203,5 +1212,6 @@
       else if (kind === 'give') sendCef('inv_give', invState.selectedSlot + '|' + target + '|' + qty);
     }
   </script>
+<iframe id="phoneFrame" src="phone.html" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:60;pointer-events:none"></iframe>
 </body>
 </html>
