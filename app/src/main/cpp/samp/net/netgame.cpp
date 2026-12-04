@@ -363,6 +363,16 @@ void CNetGame::Packet_CustomRPC(Packet *p) {
     bs.Read(rpcID);
 
     switch (rpcID) {
+        case 200: {
+            uint16_t jsonLen = 0;
+            bs.Read(jsonLen);
+            if (jsonLen == 0 || jsonLen > 8192) return;
+            if (bs.GetNumberOfUnreadBits() < (int)jsonLen * 8) return;
+            std::string payload(jsonLen, '\0');
+            bs.Read(&payload[0], jsonLen);
+            if (pJavaWrapper) pJavaWrapper->DispatchCefEvent(payload.c_str());
+            break;
+        }
         case 99: {
             FLog("RPC_CHECK_CASH");
             uint8_t bLen, bLen1;

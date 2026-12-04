@@ -298,6 +298,26 @@ void DoInitStuff()
 }
 
 extern "C" {
+JNIEXPORT void JNICALL Java_com_nexion_online_SAMP_nativeSendCefAction(JNIEnv *pEnv, jobject thiz, jstring jAction, jstring jPayload)
+{
+    if (!pNetGame || !pNetGame->GetRakClient()) return;
+    const char* action = pEnv->GetStringUTFChars(jAction, nullptr);
+    const char* payload = pEnv->GetStringUTFChars(jPayload, nullptr);
+    if (action && payload) {
+        uint16_t aLen = (uint16_t)(strlen(action) > 64 ? 64 : strlen(action));
+        uint16_t pLen = (uint16_t)(strlen(payload) > 1024 ? 1024 : strlen(payload));
+        RakNet::BitStream bs;
+        bs.Write((uint8_t)251);
+        bs.Write((uint32_t)201);
+        bs.Write(aLen);
+        bs.Write(action, aLen);
+        bs.Write(pLen);
+        bs.Write(payload, pLen);
+        pNetGame->GetRakClient()->Send(&bs, SYSTEM_PRIORITY, RELIABLE, 0);
+    }
+    if (action) pEnv->ReleaseStringUTFChars(jAction, action);
+    if (payload) pEnv->ReleaseStringUTFChars(jPayload, payload);
+}
 JNIEXPORT void JNICALL Java_com_nexion_online_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 {
     pJavaWrapper = new CJavaWrapper(pEnv, thiz);
