@@ -287,6 +287,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void checkLauncherUpdate() {
         if (isCheckingLauncherUpdate) return;
+        runOnUiThread(() -> { launcherUpdatePromptVisible = false; pendingLauncherUpdate = null; setLauncherLoadingProgress(100); restoreLauncherLoadingText(); finishLauncherLoadingScreen(); });
+        if (true) return;
         isCheckingLauncherUpdate = true;
 
         LauncherUpdateChecker.checkForUpdate(this, new LauncherUpdateChecker.UpdateCheckListener() {

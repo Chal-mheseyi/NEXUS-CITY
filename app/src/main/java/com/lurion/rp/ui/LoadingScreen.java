@@ -71,6 +71,7 @@ public class LoadingScreen {
         btnPrev = mainLayout.findViewById(R.id.btnPrev);
         btnNext = mainLayout.findViewById(R.id.btnNext);
         musicSeekbar = mainLayout.findViewById(R.id.musicSeekbar);
+        android.view.View nxMusicBox = mainLayout.findViewById(R.id.musicPlayerLayout); if (nxMusicBox != null) nxMusicBox.setVisibility(android.view.View.GONE);
 
         // Setup music controls
         setupMusicControls();
@@ -394,6 +395,7 @@ public class LoadingScreen {
     }
 
     public void setPlaylist(final String[] tracks, final String title) {
+        if (true) return;
         this.playlist = tracks;
         this.currentTrackIndex = 0;
         if (title != null) setMusicTitle(title);
