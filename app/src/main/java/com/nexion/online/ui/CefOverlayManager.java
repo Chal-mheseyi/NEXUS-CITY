@@ -23,6 +23,8 @@ public class CefOverlayManager {
     private WebView webView;
     private boolean pageReady = false;
     private volatile boolean interactive = false;
+    private volatile boolean rectOn = false, rectGesture = false;
+    private volatile float rx0, ry0, rx1, ry1;
 
     public CefOverlayManager(Activity activity, ActionListener listener) {
         this.activity = activity;
@@ -33,7 +35,7 @@ public class CefOverlayManager {
     public void attach() {
         mainHandler.post(() -> {
             if (webView != null) return;
-            webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { return interactive && super.dispatchTouchEvent(ev); } };
+            webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { if (interactive) return super.dispatchTouchEvent(ev); if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { rectGesture = rectOn && ev.getX() >= rx0 && ev.getX() <= rx1 && ev.getY() >= ry0 && ev.getY() <= ry1; } return rectGesture && super.dispatchTouchEvent(ev); } };
             webView.setBackgroundColor(Color.TRANSPARENT);
             webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
 
@@ -51,6 +53,7 @@ public class CefOverlayManager {
                     }
                 }
 @JavascriptInterface public void setInteractive(boolean v) { interactive = v; }
+@JavascriptInterface public void setTouchRect(float l, float t, float r, float b, boolean on) { rx0 = l; ry0 = t; rx1 = r; ry1 = b; rectOn = on; }
             }, "NexusCefBridge");
 
             webView.setWebViewClient(new android.webkit.WebViewClient() {

@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus Interact</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:transparent;overflow:hidden;font-family:Roboto,system-ui,sans-serif;color:#fff;font-size:3.6vh}
+#c{--c:#3aa0ff;display:none;height:100%;align-items:center;gap:.7em;padding:.5em .8em;border-radius:1.2em;background:linear-gradient(#1a2233f2,#0b0f18f2);border:.1em solid var(--c);box-shadow:0 .4em 1.2em #000a}
+#c.on{display:flex;animation:u .25s ease-out}#c:active{filter:brightness(1.25)}
+@keyframes u{from{transform:translateY(35%);opacity:0}}
+#i{font-size:2.1em;width:1.5em;height:1.5em;border-radius:.4em;display:grid;place-items:center;background:#ffffff14;flex:none}
+#t{flex:1;min-width:0}#t b{display:block;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#t small{color:#9aa3b8;font-size:.68em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#k{font-weight:900;font-size:1.05em;padding:.45em .75em;border-radius:.7em;background:var(--c);color:#06101e;flex:none}
+</style></head><body><div id="c" onclick="use()"><div id="i"></div><div id="t"><b id="ti"></b><small id="su"></small></div><div id="k"></div></div><script>
+var $=function(i){return document.getElementById(i)};
+var K={atm:['🏧','#34d399'],bank:['🏦','#3aa0ff'],shop:['🛒','#f5a524'],dmv:['🪪','#a78bfa'],door:['🚪','#e5e7eb']};
+function rect(on){parent.postMessage({nxRect:{on:on}},'*')}
+function use(){parent.postMessage({nxAction:'ix_use',payload:'1'},'*')}
+window.addEventListener('message',function(e){var m=e.data&&e.data.nxEvent;if(!m)return;
+if(m.type=='ix_show'){var k=K[m.kind]||['✋','#3aa0ff'];$('c').style.setProperty('--c',k[1]);$('i').textContent=k[0];$('ti').textContent=m.title||'';$('su').textContent=m.sub||'';$('k').textContent='Tap';$('c').className='on';rect(true)}
+else if(m.type=='ix_hide'){$('c').className='';rect(false)}});
+</script></body></html>
