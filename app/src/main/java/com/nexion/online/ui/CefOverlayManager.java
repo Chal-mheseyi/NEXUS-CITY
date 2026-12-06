@@ -35,7 +35,7 @@ public class CefOverlayManager {
     public void attach() {
         mainHandler.post(() -> {
             if (webView != null) return;
-            webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { if (interactive) return super.dispatchTouchEvent(ev); if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { rectGesture = rectOn && ev.getX() >= rx0 && ev.getX() <= rx1 && ev.getY() >= ry0 && ev.getY() <= ry1; } return rectGesture && super.dispatchTouchEvent(ev); } };
+            webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { if (interactive) return super.dispatchTouchEvent(ev); if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { rectGesture = hitMk(ev.getX(), ev.getY()) || rectOn && ev.getX() >= rx0 && ev.getX() <= rx1 && ev.getY() >= ry0 && ev.getY() <= ry1; } return rectGesture && super.dispatchTouchEvent(ev); } };
             webView.setBackgroundColor(Color.TRANSPARENT);
             webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
 
@@ -97,6 +97,31 @@ public class CefOverlayManager {
                 default: break;
             }
         } catch (Exception ignored) {}
+    }
+
+    private volatile float[] mk = new float[0];
+    private boolean hitMk(float x, float y) {
+        float r = 36f * webView.getResources().getDisplayMetrics().density;
+        float[] a = mk;
+        for (int i = 0; i + 1 < a.length; i += 2) {
+            float dx = x - a[i], dy = y - a[i + 1];
+            if (dx * dx + dy * dy < r * r) return true;
+        }
+        return false;
+    }
+    public void setMarkers(final String list) {
+        if (webView == null || list == null) return;
+        String[] recs = list.isEmpty() ? new String[0] : list.split(";");
+        float[] a = new float[recs.length * 2];
+        int n = 0;
+        for (String rec : recs) {
+            String[] p = rec.split(",");
+            if (p.length < 3) continue;
+            try { a[n++] = Float.parseFloat(p[1]); a[n++] = Float.parseFloat(p[2]); } catch (Exception ignored) { }
+        }
+        mk = java.util.Arrays.copyOf(a, n);
+        final String js = "if(window.nxMarkers)nxMarkers(" + org.json.JSONObject.quote(list) + "," + webView.getResources().getDisplayMetrics().density + ")";
+        webView.post(new Runnable() { public void run() { webView.evaluateJavascript(js, null); } });
     }
 
     public void destroy() {

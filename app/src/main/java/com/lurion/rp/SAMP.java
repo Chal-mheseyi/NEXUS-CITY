@@ -249,6 +249,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
 
     // Native functions that need empty counterparts in Java
 public void dispatchCefEvent(String jsonPayload) { if (mCefOverlay != null) { mCefOverlay.dispatchEvent(jsonPayload); } }
+public void onMarkers(String s) { if (mCefOverlay != null) mCefOverlay.setMarkers(s); }
 private native void nativeSendCefAction(String action, String payload);
     private native void onInputEnd(byte[] str);
 

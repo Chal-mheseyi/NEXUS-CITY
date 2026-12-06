@@ -418,7 +418,8 @@
     }
     .gar-row-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .brand-tag, .stats-panel { display: none !important; }
-  </style>
+  .mk{position:fixed;z-index:70;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:auto;filter:drop-shadow(0 2px 4px #000a)}.hx{width:40px;height:44px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#2f7bff;display:grid;place-items:center}.hx i{width:32px;height:36px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b1a3a;display:grid;place-items:center;font-style:normal;font-size:17px}.mk b{color:#fff;font:600 13px Roboto,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}.mk:active .hx{background:#7fb0ff}
+</style>
 </head>
 <body>
   <div class="hud-root" id="hudRoot">
@@ -821,6 +822,30 @@
         var b = document.getElementById('ixFrame').getBoundingClientRect(), k = window.devicePixelRatio || 1;
         window.NexusCefBridge.setTouchRect(b.left * k, b.top * k, b.right * k, b.bottom * k, !!d.nxRect.on);
       }
+    });
+    var nxNodes = {};
+    window.nxMarkers = function(list, dpr) {
+      var L = document.getElementById('mkLayer');
+      if (!L) { L = document.createElement('div'); L.id = 'mkLayer'; document.body.appendChild(L); }
+      var ICON = {atm: '\uD83C\uDFE7', bank: '\uD83C\uDFE6', shop: '\uD83D\uDED2', dmv: '\uD83E\uDEAA', door: '\uD83D\uDEAA'};
+      var seen = {};
+      list.split(';').forEach(function(r) {
+        var p = r.split(','); if (p.length < 5) return;
+        var id = p[0], n = nxNodes[id];
+        if (!n) {
+          n = document.createElement('div'); n.className = 'mk'; n.setAttribute('data-id', id);
+          n.innerHTML = '<div class="hx"><i>' + (ICON[p[3]] || '\u270B') + '</i></div><b></b>';
+          n.querySelector('b').textContent = p.slice(4).join(',');
+          L.appendChild(n); nxNodes[id] = n;
+        }
+        n.style.left = (p[1] / dpr) + 'px'; n.style.top = (p[2] / dpr) + 'px';
+        seen[id] = 1;
+      });
+      for (var k in nxNodes) if (!seen[k]) { nxNodes[k].remove(); delete nxNodes[k]; }
+    };
+    document.addEventListener('click', function(e) {
+      var m = e.target.closest && e.target.closest('.mk');
+      if (m) sendCef('mk_use', m.getAttribute('data-id'));
     });
     window.NexusCef = {
       dispatch: function(raw) {

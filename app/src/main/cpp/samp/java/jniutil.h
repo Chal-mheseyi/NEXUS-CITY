@@ -29,6 +29,7 @@ public:
     void StopLoadingMusic();
     void ShowTab();
     void DispatchCefEvent(const char* jsonPayload);
+    void UpdateMarkers(const char* list);
     void HideTab();
     void SetTab(int id, char* names, int score, int pings);
     void ClearTab();
@@ -72,6 +73,7 @@ public:
     jmethodID s_ShowDialog;
     jmethodID s_showTab;
     jmethodID s_dispatchCefEvent;
+    jmethodID s_updateMarkers;
     jmethodID s_setTab;
     jmethodID s_clearTab;
     jmethodID s_hideTab;

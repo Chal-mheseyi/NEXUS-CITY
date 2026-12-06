@@ -15,6 +15,7 @@ CJavaWrapper::CJavaWrapper(JNIEnv *env, jobject activity)
 
     s_showTab = env->GetMethodID(clas, "showTab", "()V");
     s_dispatchCefEvent = env->GetMethodID(clas, "dispatchCefEvent", "(Ljava/lang/String;)V");
+    s_updateMarkers = env->GetMethodID(clas, "onMarkers", "(Ljava/lang/String;)V");
     s_hideTab = env->GetMethodID(clas, "hideTab", "()V");
     s_clearTab = env->GetMethodID(clas, "clearTab", "()V");
     s_setTab = env->GetMethodID(clas, "setTab", "(ILjava/lang/String;II)V");
@@ -332,5 +333,16 @@ void CJavaWrapper::DispatchCefEvent(const char* jsonPayload)
     jstring jPayload = env->NewStringUTF(jsonPayload);
     env->CallVoidMethod(activity, s_dispatchCefEvent, jPayload);
     env->DeleteLocalRef(jPayload);
+    EXCEPTION_CHECK(env);
+}
+
+void CJavaWrapper::UpdateMarkers(const char* list)
+{
+    if (!list) return;
+    JNIEnv* env;
+    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    jstring jList = env->NewStringUTF(list);
+    env->CallVoidMethod(activity, s_updateMarkers, jList);
+    env->DeleteLocalRef(jList);
     EXCEPTION_CHECK(env);
 }

@@ -46,6 +46,7 @@ unsigned char GetPacketID(Packet *p)
 }
 
 extern CJavaWrapper *pJavaWrapper;
+void CefMarkers_Set(const char* s);
 
 CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char *szPlayerName, const char* szPass)
 {
@@ -363,6 +364,16 @@ void CNetGame::Packet_CustomRPC(Packet *p) {
     bs.Read(rpcID);
 
     switch (rpcID) {
+        case 202: {
+            uint16_t mLen = 0;
+            bs.Read(mLen);
+            if (mLen == 0 || mLen > 1000) return;
+            if (bs.GetNumberOfUnreadBits() < (int)mLen * 8) return;
+            std::string mkStr(mLen, '\0');
+            bs.Read(&mkStr[0], mLen);
+            CefMarkers_Set(mkStr.c_str());
+            break;
+        }
         case 200: {
             uint16_t jsonLen = 0;
             bs.Read(jsonLen);
