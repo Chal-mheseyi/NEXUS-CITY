@@ -828,7 +828,7 @@
       var L = document.getElementById('mkLayer');
       if (!L) { L = document.createElement('div'); L.id = 'mkLayer'; document.body.appendChild(L); }
       var ICON = {atm: '\uD83C\uDFE7', bank: '\uD83C\uDFE6', shop: '\uD83D\uDED2', dmv: '\uD83E\uDEAA', door: '\uD83D\uDEAA'};
-      var seen = {};
+      var seen = {}; var dbg = document.getElementById('mkDbg'); if (dbg === null) { dbg = document.createElement('div'); dbg.id = 'mkDbg'; dbg.style.cssText = 'position:fixed;top:2px;left:50%;z-index:99;color:#0f0;font:12px monospace'; document.body.appendChild(dbg); } dbg.textContent = 'mk:' + list.length;
       list.split(';').forEach(function(r) {
         var p = r.split(','); if (p.length < 5) return;
         var id = p[0], n = nxNodes[id];
