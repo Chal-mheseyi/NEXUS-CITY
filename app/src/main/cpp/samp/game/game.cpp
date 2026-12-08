@@ -812,7 +812,16 @@ extern CNetGame* pNetGame;
 extern UI *pUI;
 
 void MainLoop();
+#include "Streaming.h"
+#include <cstdio>
 void CGame::Process() {
+    {
+        static int nxMemC = 0;
+        if ((++nxMemC % 600) == 0) {
+            FILE* nxF = fopen("/storage/emulated/0/Android/data/com.nexion.online/files/nx_mem.txt", "a");
+            if (nxF) { fprintf(nxF, "used=%lu avail=%lu\n", (unsigned long)CStreaming::ms_memoryUsed, (unsigned long)CStreaming::ms_memoryAvailable); fclose(nxF); }
+        }
+    }
     if(bIsGameExiting)return;
 
     // --- Início do código modificado para limpeza segura de memória ---
