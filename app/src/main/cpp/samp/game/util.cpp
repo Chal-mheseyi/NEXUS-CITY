@@ -4,6 +4,7 @@
 #include <cmath>
 #include "../net/netgame.h"
 #include "World.h"
+#include "TxdStore.h"
 
 extern CNetGame* pNetGame;
 extern CGame* pGame;
@@ -2018,36 +2019,46 @@ uintptr_t LoadTexture(const char* texname)
 
 RwTexture* LoadTextureFromTxd(const char* txdname, const char* texturename)
 {
-    RwTexture* tex;
-    if (strncmp(txdname, "none", 5u))
+    if (!texturename || !texturename[0])
+        return nullptr;
+
+    const char* dictionaryName = (txdname && txdname[0]) ? txdname : "none";
+    RwTexture* tex = nullptr;
+
+    // Use the project's CTxdStore wrappers so the active dictionary is
+    // selected with the correct game-version-specific function addresses.
+    if (strncmp(dictionaryName, "none", 5u) != 0 && VER_x32)
     {
-        uintptr_t v10 = ((int (*)(const char*))(g_libGTASA + 0x5D3E60+1))(txdname);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D4184 + 1);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D4184 + 1, v10, 0);
-        tex = CHook::CallFunction<RwTexture*>(g_libGTASA + 0x1DBABC + 1, texturename, 0);
-        CHook::CallFunction<void>(g_libGTASA + 0x5D41C4 + 1);
+        const int32 txdSlot = CTxdStore::FindTxdSlot(dictionaryName);
+        if (txdSlot >= 0)
+        {
+            CTxdStore::ScopedTXDSlot currentTxd(static_cast<uint32>(txdSlot));
+            tex = CHook::CallFunction<RwTexture*>(
+                g_libGTASA + 0x1DBABC + 1,
+                texturename,
+                nullptr
+            );
+        }
     }
 
-    if(!tex) tex = (RwTexture*)LoadTexture(std::string(std::string(texturename) + "_" + txdname).c_str());
-    if(!tex) tex = (RwTexture*)LoadTexture(std::string(std::string(txdname) + "_" + texturename).c_str());
-    if(!tex) tex = (RwTexture*)LoadTexture(texturename);
-    if(!tex)
+    if (!tex) tex = (RwTexture*)LoadTexture(std::string(std::string(texturename) + "_" + dictionaryName).c_str());
+    if (!tex) tex = (RwTexture*)LoadTexture(std::string(std::string(dictionaryName) + "_" + texturename).c_str());
+    if (!tex) tex = (RwTexture*)LoadTexture(texturename);
+    if (!tex)
     {
-        std::string str = texturename;
-        std::transform(str.begin(), str.end(), str.begin(), ::tolower);
-        tex = (RwTexture*)LoadTexture(str.c_str());
+        std::string lowerName = texturename;
+        std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
+        tex = (RwTexture*)LoadTexture(lowerName.c_str());
     }
-    if(!tex)
+    if (!tex)
     {
-        std::string str = texturename;
-        std::transform(str.begin(), str.end(), str.begin(), ::toupper);
-        tex = (RwTexture*)LoadTexture(std::string(str + "_" + txdname).c_str());
+        std::string upperName = texturename;
+        std::transform(upperName.begin(), upperName.end(), upperName.begin(), ::toupper);
+        tex = (RwTexture*)LoadTexture(std::string(upperName + "_" + dictionaryName).c_str());
     }
 
-    if(!tex)
-    {
-        tex = (RwTexture*)CUtil::LoadTextureFromDB(txdname, texturename);
-    }
+    if (!tex && strncmp(dictionaryName, "none", 5u) != 0)
+        tex = (RwTexture*)CUtil::LoadTextureFromDB(dictionaryName, texturename);
 
     return tex;
 }
