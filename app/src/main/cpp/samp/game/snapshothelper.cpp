@@ -61,7 +61,7 @@ RwTexture* CSnapShotHelper::CreateObjectSnapShot(int iModel, uint32_t dwColor, C
 
     auto pRwObject = ModelInfoCreateInstance(iModel);
     if (pRwObject == nullptr) {
-        FLog("pRwObject no rw object");
+        FLog("pRwObject no rw object model=%d", iModel);
         return nullptr;
     }
 
