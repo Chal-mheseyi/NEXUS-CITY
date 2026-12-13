@@ -1,3 +1,4 @@
+#include <set>
 #include "../main.h"
 #include "game.h"
 #include "RW/RenderWare.h"
@@ -56,12 +57,14 @@ void CSnapShotHelper::SetUpScene()
 RwTexture* CSnapShotHelper::CreateObjectSnapShot(int iModel, uint32_t dwColor, CVector* vecRot, float fZoom)
 {
     if(iModel > 20000) return nullptr;
+    static std::set<int> nxBad; if (nxBad.count(iModel)) return nullptr;
     FLog("CreateObjectSnapShot: %d, %f, %f, %f", iModel, vecRot->x, vecRot->y, vecRot->z);
     CStreaming::TryLoadModel(iModel);
 
     auto pRwObject = ModelInfoCreateInstance(iModel);
     if (pRwObject == nullptr) {
         FLog("pRwObject no rw object model=%d", iModel);
+        nxBad.insert(iModel);
         return nullptr;
     }
 
