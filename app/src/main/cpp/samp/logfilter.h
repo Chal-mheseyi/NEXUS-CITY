@@ -8,7 +8,7 @@ static inline bool FLogIsNoisy(const char* m)
         "Touch event", "onTouchEvent", "m_rectArea", "Point is in rect",
         "SetMaterial", "Texture:", "WARNING! No tex", "Error: Texture (",
         "ApplyAnimation", "ClearAnimation", "TryLoadModel", "New Widget",
-        "ScrShowTextDraw", "TogglePlayerControllable", 
+        "ScrShowTextDraw", "TogglePlayerControllable", "CreateObjectSnapShot",
         "GiveWeapon", "rled error", "Stop:"
     };
     for (const char* p : prefixes)
