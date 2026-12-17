@@ -4,6 +4,7 @@
 
 #include "RW/RenderWare.h"
 #include "Streaming.h"
+#include "../util/CUtil.h"
 #include "game/Models/ModelInfo.h"
 
 #include <cmath>
@@ -370,7 +371,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 			m_MaterialTexture[iMaterialIndex] = 0;
 		}
 
-		m_MaterialTexture[iMaterialIndex] = strcmp(texturename, "white") ? (uintptr_t)LoadTexture(texturename) : 0;
+		m_MaterialTexture[iMaterialIndex] = strcmp(texturename, "white") ? (uintptr_t)LoadTexture(texturename) : (uintptr_t)(CUtil::LoadTextureFromDB("gta3", "white") ?: CUtil::LoadTextureFromDB("gta_int", "white"));
 		m_dwMaterialColor[iMaterialIndex] = dwColor;
 		m_iMaterialType[iMaterialIndex] = MATERIAL_TYPE_MATERIAL;
 		m_bHasMaterial = true;
