@@ -16,11 +16,10 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 {
     if(!CModelInfo::GetModelInfo(iModel))
         iModel = 18631; // ????????
-    if (iModel == 19377) {
+    if (iModel >= 18631 && iModel <= 19999) {
         CStreaming::RequestModel(iModel, STREAMING_KEEP_IN_MEMORY);
         CStreaming::LoadAllRequestedModels(false);
         auto& si = CStreaming::GetInfo(iModel);
-        FLog("WALLTEST img=%d size=%d state=%d rw=%p", (int)si.m_nImgId, (int)si.GetCdSize(), (int)si.m_nLoadState, (void*)CModelInfo::GetModelInfo(iModel)->m_pRwObject);
     }
 
 	m_AttachedVehicleID = INVALID_VEHICLE_ID;
@@ -371,7 +370,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 			m_MaterialTexture[iMaterialIndex] = 0;
 		}
 
-		m_MaterialTexture[iMaterialIndex] = (uintptr_t)LoadTexture(texturename);
+		m_MaterialTexture[iMaterialIndex] = strcmp(texturename, "white") ? (uintptr_t)LoadTexture(texturename) : 0;
 		m_dwMaterialColor[iMaterialIndex] = dwColor;
 		m_iMaterialType[iMaterialIndex] = MATERIAL_TYPE_MATERIAL;
 		m_bHasMaterial = true;
