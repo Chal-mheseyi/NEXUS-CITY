@@ -16,6 +16,12 @@ CObject::CObject(int iModel, CVector vecPos, CVector vecRot, float fDrawDistance
 {
     if(!CModelInfo::GetModelInfo(iModel))
         iModel = 18631; // ????????
+    if (iModel == 19377) {
+        CStreaming::RequestModel(iModel, STREAMING_KEEP_IN_MEMORY);
+        CStreaming::LoadAllRequestedModels(false);
+        auto& si = CStreaming::GetInfo(iModel);
+        FLog("WALLTEST img=%d size=%d state=%d rw=%p", (int)si.m_nImgId, (int)si.GetCdSize(), (int)si.m_nLoadState, (void*)CModelInfo::GetModelInfo(iModel)->m_pRwObject);
+    }
 
 	m_AttachedVehicleID = INVALID_VEHICLE_ID;
 	m_AttachedObjectID = INVALID_OBJECT_ID;
