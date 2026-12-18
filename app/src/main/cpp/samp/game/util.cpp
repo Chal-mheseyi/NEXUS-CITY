@@ -2127,6 +2127,7 @@ int iBuildingToRemoveCount;
 REMOVEBUILDING_DATA BuildingToRemove[1000];
 
 std::list<REMOVE_BUILDING_DATA> RemoveBuildingData;
+int g_nRemovedHidden = 0;
 
 void RemoveBuilding(uint32_t dwModel, RwV3d vecPos, float fRange)
 {
@@ -2152,7 +2153,7 @@ void RemoveBuilding(uint32_t dwModel, RwV3d vecPos, float fRange)
     iBuildingToRemoveCount++;
 
     RemoveBuildingData.push_back(entry);
-    RemoveObjectInRange((int)dwModel, vecPos, fRange);
+    g_nRemovedHidden = 0; RemoveObjectInRange((int)dwModel, vecPos, fRange); FLog("RMB model=%d hidden=%d", (int)dwModel, g_nRemovedHidden);
 }
 
 #include "Pools.h"
@@ -2169,7 +2170,7 @@ void RemoveObjectInRange(int iModel, RwV3d vecPos, float fRange)
             {
                 float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
                 if(fDistance <= fRange) {
-                    HideEntity(pEntity);
+                    HideEntity(pEntity); g_nRemovedHidden++;
                     //pEntity->m_nModelIndex = 19300;
                 }
             }
@@ -2186,7 +2187,7 @@ void RemoveObjectInRange(int iModel, RwV3d vecPos, float fRange)
             {
                 float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
                 if(fDistance <= fRange) {
-                    HideEntity(pEntity);
+                    HideEntity(pEntity); g_nRemovedHidden++;
                     //pEntity->m_nModelIndex = 19300;
                 }
             }
@@ -2203,7 +2204,7 @@ void RemoveObjectInRange(int iModel, RwV3d vecPos, float fRange)
             {
                 float fDistance = GetDistance(pEntity->GetPosition(), vecPos);
                 if(fDistance <= fRange) {
-                    HideEntity(pEntity);
+                    HideEntity(pEntity); g_nRemovedHidden++;
                     //pEntity->m_nModelIndex = 19300;
                 }
             }
