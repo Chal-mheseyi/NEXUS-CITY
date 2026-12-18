@@ -2152,6 +2152,7 @@ void RemoveBuilding(uint32_t dwModel, RwV3d vecPos, float fRange)
     iBuildingToRemoveCount++;
 
     RemoveBuildingData.push_back(entry);
+    RemoveObjectInRange((int)dwModel, vecPos, fRange);
 }
 
 #include "Pools.h"
