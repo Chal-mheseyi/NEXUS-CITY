@@ -698,7 +698,7 @@ void CEntity_Render_hook(CEntityGTA* pEntity)
         {
             for (auto &entry : RemoveBuildingData)
             {
-                float fDistance = GetDistance(entry.vecPos, pEntity->GetMatrix().m_pos);
+                float fDistance = GetDistance(entry.vecPos, pEntity->GetPosition());
                 if(fDistance <= entry.fRange)
                 {
                     if(pEntity->GetModelId() == entry.usModelIndex)
