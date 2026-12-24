@@ -37,7 +37,6 @@ public class CefOverlayManager {
             if (webView != null) return;
             webView = new WebView(activity) { @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) { if (interactive) return super.dispatchTouchEvent(ev); if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { rectGesture = hitMk(ev.getX(), ev.getY()) || rectOn && ev.getX() >= rx0 && ev.getX() <= rx1 && ev.getY() >= ry0 && ev.getY() <= ry1; } return rectGesture && super.dispatchTouchEvent(ev); } };
             webView.setBackgroundColor(Color.TRANSPARENT);
-            webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
 
             WebSettings settings = webView.getSettings();
             settings.setJavaScriptEnabled(true);
