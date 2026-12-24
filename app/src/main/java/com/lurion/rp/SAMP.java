@@ -307,7 +307,7 @@ private native void nativeSendCefAction(String action, String payload);
         mKeyboard = new CustomKeyboard(this);
 
         mLoadingScreen = new LoadingScreen(this);
-mCefOverlay = new CefOverlayManager(this, (action, payload) -> { nativeSendCefAction(action, payload); }); /* mCefOverlay.attach(); */
+mCefOverlay = new CefOverlayManager(this, (action, payload) -> { nativeSendCefAction(action, payload); }); mCefOverlay.attach();
 
         // --- The final solution is here ---
         // As soon as the activity is created, we display the loading screen.
