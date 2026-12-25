@@ -327,9 +327,9 @@ void CJavaWrapper::HideEditObject() {
 }
 void CJavaWrapper::DispatchCefEvent(const char* jsonPayload)
 {
-    if (!jsonPayload) return;
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (!jsonPayload || !javaVM || !activity || !s_dispatchCefEvent) return;
+    JNIEnv* env = nullptr;
+    if (javaVM->GetEnv((void**)&env, JNI_VERSION_1_6) != JNI_OK || !env) return;
     jstring jPayload = env->NewStringUTF(jsonPayload);
     env->CallVoidMethod(activity, s_dispatchCefEvent, jPayload);
     env->DeleteLocalRef(jPayload);
@@ -338,9 +338,9 @@ void CJavaWrapper::DispatchCefEvent(const char* jsonPayload)
 
 void CJavaWrapper::UpdateMarkers(const char* list)
 {
-    if (!list) return;
-    JNIEnv* env;
-    javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
+    if (!list || !javaVM || !activity || !s_updateMarkers) return;
+    JNIEnv* env = nullptr;
+    if (javaVM->GetEnv((void**)&env, JNI_VERSION_1_6) != JNI_OK || !env) return;
     jstring jList = env->NewStringUTF(list);
     env->CallVoidMethod(activity, s_updateMarkers, jList);
     env->DeleteLocalRef(jList);
