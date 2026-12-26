@@ -25,8 +25,24 @@ html,body{height:100%;background:transparent;overflow:hidden;font-family:Roboto,
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;align-content:start}.kp button{padding:.85em 0;border-radius:.5em;background:#24293a;border:1px solid #444d63;color:#fff;font-size:1.1em}.kp .c{background:#7c2d12}.kp .e{background:#15803d;grid-column:span 2}
 .er{color:#fca5a5;min-height:1.2em;font-size:.8em}#rc{display:none;position:absolute;inset:0;background:#000b;align-items:center;justify-content:center}#rc.on{display:flex}
 .slip{background:#f4f1e8;color:#222;width:15em;padding:1em 1.1em;font-family:monospace;font-size:.85em;border-radius:.3em;animation:pr .5s ease-out;box-shadow:0 .5em 2em #000}.slip hr{border:0;border-top:1px dashed #888;margin:.5em 0}.slip div{display:flex;justify-content:space-between}@keyframes pr{from{transform:translateY(-30%);opacity:0}}
+
+#inv.ov{background:rgba(0,0,0,.26);align-items:flex-start;justify-content:space-between;padding:4vh 4vw}
+.iv-l{width:min(430px,58vw)}.iv-wt{font:500 .7em monospace;margin-bottom:.4em;text-shadow:0 1px 3px #000}
+.iv-wb{height:.35em;background:#0b0f17aa;border-radius:1em;overflow:hidden;margin-bottom:.6em}.iv-wb i{display:block;height:100%;background:linear-gradient(90deg,#3aa0ff,#5ac8fa);transition:width .3s}
+.iv-g{display:grid;grid-template-columns:repeat(5,1fr);gap:.3em}.iv-g.main{margin-top:.9em}
+.iv-s{--c:#39435f;aspect-ratio:1;background:rgba(0,0,0,.5);border:.1em solid rgba(255,255,255,.14);border-radius:.3em;padding:.3em;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.iv-s.f{border-color:var(--c)}.iv-s.s{border-color:#fff;background:rgba(0,0,0,.72)}.iv-s.mv{animation:bl .8s infinite}
+.iv-t{display:flex;justify-content:space-between;font:500 .55em monospace;opacity:.9}
+.iv-e{text-align:center;font-size:1.2em;line-height:1}.iv-n{font-size:.55em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.iv-r{width:min(190px,34vw);display:flex;flex-direction:column;gap:.5em;padding-top:1.4em}
+.iv-r .nm{font-size:.95em;font-weight:700;text-align:center;text-shadow:0 1px 3px #000}.iv-r .st{font-size:.7em;color:#cbd5e1;display:flex;justify-content:space-between;border:0;padding:0}
+.iv-r .qr{display:flex;gap:.4em;align-items:center;justify-content:center}.iv-r .qr button{width:2em;height:2em;border-radius:.4em;background:#222a3dcc}
+.iv-r input{height:2.2em;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);border-radius:.4em;text-align:center;font-size:.8em;width:100%}
+.iv-r .btn{height:2.4em;display:flex;align-items:center;justify-content:center;padding:0;font-size:.85em;background:rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.16)}
+.iv-r .btn.bu{background:#2563ebcc}.iv-r .btn.ba{background:#c9811acc}.iv-r .btn.br{background:#b4373dcc}.iv-r .btn.bg2{background:#1f9d57cc}
+.iv-r .em{font-size:.75em;text-align:center;color:#cbd5e1;text-shadow:0 1px 3px #000;padding-top:2em}
 </style></head><body>
-<div id="inv" class="ov"><div class="win"><div class="hd"><div><h1>BACKPACK</h1><small id="ws"></small></div><div class="grow"></div><div class="wb"><i id="wf"></i></div><button class="x" onclick="cls('inv')">✕</button></div><div class="bdy"><div id="gr" class="gr"></div><div id="dt" class="dt"></div></div></div></div>
+<div id="inv" class="ov"><div class="iv-l"><div class="iv-wt" id="ws"></div><div class="iv-wb"><i id="wf"></i></div><div class="iv-g" id="hot"></div><div class="iv-g main" id="gr"></div></div><div class="iv-r" id="dt"></div></div>
 <div id="atm" class="ov"><div class="bez" style="position:relative"><div class="scr"><div class="ah"><div class="logo">GT<span>BANK</span></div><small id="ac"></small><div class="grow"></div><button class="x" onclick="cls('atm')">✕</button></div>
 <div><div class="lcd"><small>BANK BALANCE</small><b id="bb">$0</b></div><div class="lcd"><small>POCKET CASH</small><b id="bc">$0</b></div><div class="lcd"><small id="bl"></small></div></div>
 <div><div class="tb" id="tb"></div><div id="ff"></div><div class="qa" id="qa"></div><div class="er" id="er"></div></div>
@@ -40,16 +56,20 @@ var CAT={w:'#e5484d',f:'#f5a524',d:'#3aa0ff',t:'#a78bfa',a:'#2dd4bf',m:'#8b93a7'
 var IC=[[/boom|radio|speaker/i,'📻','t'],[/phone|tablet|laptop|gps/i,'📱','t'],[/generator|battery/i,'⚡','t'],[/water/i,'💧','d'],[/bottle|drink|cola|juice|beer|coffee|soda/i,'🥤','d'],[/kevlar|vest|armor|helmet/i,'🦺','a'],[/ak|m4|colt|deagle|shotgun|sniper|rifle|pistol|knife|bat|ammo|mp5|uzi|tec|gun/i,'🔫','w'],[/rice|food|burger|bread|chicken|meat|fish|apple|snack|waste|pizza|noodle/i,'🍚','f'],[/med|bandage|pill|first/i,'💊','a'],[/key|card|id/i,'🔑','m'],[/drug|weed|cannabis/i,'🌿','m']];
 function ic(n){for(var i=0;i<IC.length;i++)if(IC[i][0].test(n))return IC[i];return[0,'📦','m']}
 var I={items:[],w:0,mx:100,sel:-1,mv:0,q:1};
-function slots(){var m=0;I.items.forEach(function(x){if(x.slot>m)m=x.slot});return Math.max(30,Math.ceil((m+1)/6)*6)}
+function nslots(){var m=0;I.items.forEach(function(x){if(x.slot>m)m=x.slot});return Math.max(20,Math.ceil((m+1)/5)*5)}
 function byslot(s){for(var i=0;i<I.items.length;i++)if(I.items[i].slot==s)return I.items[i];return null}
-function drawI(){var h='',n=slots();for(var s=0;s<n;s++){var it=byslot(s),k=it?ic(it.name):null;h+='<div class="sl'+(it?' f':'')+(I.sel==s?' s':'')+(I.mv&&I.sel==s?' mv':'')+'" style="--c:'+(k?CAT[k[2]]:'#39435f')+'" onclick="pick('+s+')"><u>'+(s+1)+'</u>'+(it?'<em>'+k[1]+'</em><b>x'+it.qty+'</b><small>'+esc(it.name)+'</small>':'')+'</div>'}
-$('gr').innerHTML=h;var p=Math.min(100,I.w/I.mx*100);$('wf').style.width=p+'%';$('wf').style.background=p>85?'linear-gradient(90deg,#e5484d,#ff7a59)':'';$('ws').textContent=I.w.toFixed(1)+' / '+I.mx.toFixed(1)+' kg';drawD()}
-function drawD(){var it=byslot(I.sel),d=$('dt');if(!it){d.innerHTML='<div class="em">Select an item<br>to use, move, drop or give</div>';return}var k=ic(it.name);I.q=Math.max(1,Math.min(I.q,it.qty));
-d.innerHTML='<div class="big">'+k[1]+'</div><h2 style="color:'+CAT[k[2]]+'">'+esc(it.name)+'</h2><div class="st">Slot<b>#'+(it.slot+1)+'</b></div><div class="st">Quantity<b>x'+it.qty+'</b></div><div class="st">Weight<b>'+it.weight.toFixed(2)+' kg</b></div><div class="qr"><button onclick="qs(-1)">−</button><div class="fl" style="flex:1" id="qv">'+I.q+'</div><button onclick="qs(1)">+</button><button onclick="I.q=byslot(I.sel).qty;drawD()">Max</button></div><div class="fl"><input id="tg" inputmode="numeric" placeholder="Target player ID" maxlength="4" style="text-align:center"></div>'+
-'<div class="ac"><div class="btn bu" onclick="send(\'inv_use\',I.sel)">Use</div><div class="btn ba" onclick="I.mv=1;drawI()">Move</div><div class="btn br" onclick="send(\'inv_drop\',I.sel+\'|\'+I.q)">Drop</div><div class="btn bg2" onclick="give()">Give</div></div>'+(I.mv?'<div class="em" style="margin:0;color:#c9811a">Tap a slot to move it there</div>':'')}
-function qs(d){var it=byslot(I.sel);I.q=Math.max(1,Math.min(it.qty,I.q+d));$('qv').textContent=I.q}
-function give(){var t=parseInt($('tg').value);if(isNaN(t))return $('tg').placeholder='Enter a player ID first';send('inv_give',I.sel+'|'+t+'|'+I.q)}
-function pick(s){if(I.mv&&I.sel>=0&&s!=I.sel){send('inv_move',I.sel+'|'+s);I.mv=0;I.sel=s;return}I.mv=0;I.sel=byslot(s)||I.sel==s?s:-1;I.q=1;if(!byslot(s))I.sel=-1;drawI()}
+function cell(s){var it=byslot(s),k=it?ic(it.name):null;return'<div class="iv-s'+(it?' f':'')+(I.sel==s?' s':'')+(I.mv&&I.sel==s?' mv':'')+'" style="--c:'+(k?CAT[k[2]]:'#39435f')+'" onclick="pick('+s+')"><div class="iv-t"><span>'+(s<5?s+1:'')+'</span><span>'+(it?'x'+it.qty:'')+'</span></div><div class="iv-e">'+(k?k[1]:'')+'</div><div class="iv-n">'+(it?esc(it.name):'')+'</div></div>'}
+function drawI(){var h='',g='',n=nslots();for(var s=0;s<n;s++){if(s<5)h+=cell(s);else g+=cell(s)}
+$('hot').innerHTML=h;$('gr').innerHTML=g;var p=Math.min(100,I.w/I.mx*100);$('wf').style.width=p+'%';$('wf').style.background=p>85?'linear-gradient(90deg,#e5484d,#ff7a59)':'';$('ws').textContent=I.w.toFixed(1)+' / '+I.mx.toFixed(1)+' kg';drawD()}
+function drawD(){var it=byslot(I.sel),d=$('dt');if(!it){d.innerHTML='<div class="em">Select an item<br>to use, move, drop or give</div><div class="btn" onclick="cls(\'inv\')">Close</div>';return}
+I.q=Math.max(1,Math.min(I.q,it.qty));
+d.innerHTML='<div class="nm">'+esc(it.name)+'</div><div class="st"><span>Slot</span><b>#'+(it.slot+1)+'</b></div><div class="st"><span>Weight</span><b>'+(+it.weight||0).toFixed(2)+' kg</b></div>'+
+'<div class="qr"><button onclick="qs(-1)">&minus;</button><div class="fl" id="qv">'+I.q+'</div><button onclick="qs(1)">+</button></div>'+
+'<input id="tg" type="tel" inputmode="numeric" placeholder="Player ID (to give)">'+
+'<div class="btn bu" onclick="send(\'inv_use\',String(I.sel))">Use</div><div class="btn ba" onclick="I.mv=1;drawI()">Move</div><div class="btn br" onclick="send(\'inv_drop\',I.sel+\'|\'+I.q)">Drop</div><div class="btn bg2" onclick="give()">Give</div><div class="btn" onclick="cls(\'inv\')">Close</div>'}
+function qs(d){var it=byslot(I.sel);if(!it)return;I.q=Math.max(1,Math.min(it.qty,I.q+d));$('qv').textContent=I.q}
+function give(){var t=parseInt($('tg').value,10);if(isNaN(t))return $('tg').placeholder='Enter a player ID first';send('inv_give',I.sel+'|'+t+'|'+I.q)}
+function pick(s){if(I.mv&&I.sel>=0&&s!==I.sel){send('inv_move',I.sel+'|'+s);I.mv=0;I.sel=s;return}I.mv=0;I.q=1;I.sel=byslot(s)?s:-1;drawI()}
 var T={m:'w',amt:'',acc:'',f:'amt',pend:null,bank:0,cash:0,lim:0,fee:0,no:0,err:'',br:false};
 function $$(n){return'$'+(+n).toLocaleString()}
 function drawA(){$('bb').textContent=$$(T.bank);$('bc').textContent=$$(T.cash);$('ac').textContent='Account #'+T.no+(T.br?' · Branch teller':' · ATM');$('bl').innerHTML='Limit '+$$(T.lim)+'<br>Transfer fee '+$$(T.fee);
