@@ -371,7 +371,7 @@ void CObject::SetMaterial(int iModel, int iMaterialIndex, char* txdname, char* t
 			m_MaterialTexture[iMaterialIndex] = 0;
 		}
 
-		m_MaterialTexture[iMaterialIndex] = strcmp(texturename, "white") ? (uintptr_t)LoadTexture(texturename) : (uintptr_t)(CUtil::LoadTextureFromDB("gta3", "white") ?: CUtil::LoadTextureFromDB("gta_int", "white"));
+		m_MaterialTexture[iMaterialIndex] = strcmp(texturename, "white") ? ((iModel > 0 && iModel < 18631) ? ((uintptr_t)CUtil::LoadTextureFromDB("gta3", texturename) ?: (uintptr_t)CUtil::LoadTextureFromDB("gta_int", texturename) ?: (uintptr_t)LoadTexture(texturename)) : (uintptr_t)LoadTexture(texturename)) : (uintptr_t)(CUtil::LoadTextureFromDB("gta3", "white") ?: CUtil::LoadTextureFromDB("gta_int", "white"));
 		m_dwMaterialColor[iMaterialIndex] = dwColor;
 		m_iMaterialType[iMaterialIndex] = MATERIAL_TYPE_MATERIAL;
 		m_bHasMaterial = true;
